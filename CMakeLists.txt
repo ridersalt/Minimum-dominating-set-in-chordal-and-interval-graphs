@@ -57,6 +57,11 @@ add_test(NAME highs_smoke COMMAND highs_smoke)
 add_library(mds_core INTERFACE)
 target_include_directories(mds_core INTERFACE algorithms algorithms/common)
 
+# --- ilp: the only compiled algorithm, the only place that sees HiGHS ---------
+# HiGHS is PRIVATE: targets that link mds_ilp do not get HiGHS headers.
+add_library(mds_ilp STATIC algorithms/solvers/ilp/ILP.cpp)
+target_link_libraries(mds_ilp PUBLIC mds_core PRIVATE highs::highs)
+
 # --- Parser tests: valid and malformed .gr inputs ------------------------------
 add_executable(test_parser tests/test_parser.cpp)
 target_link_libraries(test_parser PRIVATE mds_core)
@@ -89,4 +94,9 @@ add_executable(test_dmds tests/test_dmds.cpp)
 target_link_libraries(test_dmds PRIVATE mds_core)
 target_compile_definitions(test_dmds PRIVATE _GLIBCXX_ASSERTIONS)
 add_test(NAME test_dmds COMMAND test_dmds)
+
+# --- ilp tests: brute-force optima, PEO greedy cross-check, time limit ------------
+add_executable(test_ilp tests/test_ilp.cpp)
+target_link_libraries(test_ilp PRIVATE mds_ilp)
+add_test(NAME test_ilp COMMAND test_ilp)
 

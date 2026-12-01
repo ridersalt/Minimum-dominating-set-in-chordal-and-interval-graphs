@@ -20,6 +20,8 @@ Format: `date | tool and model | file or section | what was produced | extent of
 
 2026-11-30 | Claude Code (Claude Opus 5.5) | algorithms/solvers/dmds/vertexset.hpp  | advice on using a pos array to reduce the complexity of set.remove() to O(1), produced was pseudo algorithm. | used as inspiration | read through and implemented it so the DmDS algo isn't slowed down by an unimportant part of the algorithm (it wouldn't be fair to compared to ilp on the same lime limit otherwise).
 
+2026-11-30 | Claude Code (Claude Opus 5.5) | algorithms/solvers/ilp/ilp.cpp  | general advice on how the ilp caller should be structured, rundown on settings and parameters, only the highs.addRows() setup (line 52-70) was fully AI generated, the rest is based on the structure given but written by hand. | highs.addRows() setup adopted unchanged, rest used as inspiration | read through the setup carefully to understand it and ran tests with it.
+
 
  - other:
 
