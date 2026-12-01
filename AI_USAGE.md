@@ -1,0 +1,22 @@
+# AI usage log ([G4])
+
+Format: `date | tool and model | file or section | what was produced | extent of adoption | verification`
+
+ - CMakeLists file:
+
+2026-11-28 | Claude Code (Claude Opus 5.5) | CMakeLists.txt, tests/highs_smoke.cpp | CMake build setup: C++20, Release default, HiGHS v1.16.0 via FetchContent, ctest registration, plus a smoke test that HiGHS links and solves a tiny binary MIP | adopted unchanged | skimmed through it and ran it manually to check if it builds properly
+
+2026-11-28 | Claude Code (Claude Opus 5.5) | CMakeLists.txt (static linking) | add_link_options(-static) for MinGW and HiGHS ZLIB=OFF so executables need no DLLs from PATH | adopted unchanged | ran manually to check if it didn't break anything
+
+2026-11-29 | Claude Code (Claude Opus 5.5) | CMakeLists.txt (mds_core, mds_ilp targets) | INTERFACE target for the header-only code, static library for ILP.cpp with HiGHS linked PRIVATE, test_parser switched to mds_core, driver placeholder | adopted unchanged | TODO (AI built with MSYS2 g++, ctest 2/2 pass)
+
+ - code:
+
+2026-11-28 | Claude Code (Claude Opus 5.5) | parse_gr_file (in algorithms/common/parser.hpp) | Wrapper that opens a .gr file, calls parse_gr(std::istream&) and prefixes errors with the path; also suggested the stream/file split. Rest of the parser is own work (some edge cases pointed out by AI, see entry below for the tests details) | adopted unchanged | read it through and ran it to confirm it worked.
+
+
+ - other:
+
+2026-11-28 | Claude Code (Claude Opus 5.5) | env/toolchain.md, CMakeLists.txt (build instructions header) | Toolchain record (versions read from the machine) and updated build commands for MSYS2/Ninja | adopted unchanged | checked each entry.
+
+2026-11-30 | Claude Code (Claude Opus 5.5) | env/toolchain.md (HiGHS details) | HiGHS commit hash, run-time version, build options and the solver options used by ILP.cpp | adopted unchanged | TODO

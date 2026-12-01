@@ -56,3 +56,13 @@ add_test(NAME highs_smoke COMMAND highs_smoke)
 # INTERFACE = nothing is compiled here; linking it only adds the include paths.
 add_library(mds_core INTERFACE)
 target_include_directories(mds_core INTERFACE algorithms algorithms/common)
+
+# --- Parser tests: valid and malformed .gr inputs ------------------------------
+add_executable(test_parser tests/test_parser.cpp)
+target_link_libraries(test_parser PRIVATE mds_core)
+add_test(NAME test_parser COMMAND test_parser)
+
+# --- Writer tests: round trips through the parser, interval instances ----------
+add_executable(test_writer tests/test_writer.cpp)
+target_link_libraries(test_writer PRIVATE mds_core)
+add_test(NAME test_writer COMMAND test_writer)
