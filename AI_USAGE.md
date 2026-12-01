@@ -14,6 +14,8 @@ Format: `date | tool and model | file or section | what was produced | extent of
 
 2026-11-28 | Claude Code (Claude Opus 5.5) | parse_gr_file (in algorithms/common/parser.hpp) | Wrapper that opens a .gr file, calls parse_gr(std::istream&) and prefixes errors with the path; also suggested the stream/file split. Rest of the parser is own work (some edge cases pointed out by AI, see entry below for the tests details) | adopted unchanged | read it through and ran it to confirm it worked.
 
+2026-11-29 | Claude Code (Claude Opus 5.5) | algorithms/greedy/greedy.hpp  | advice on improving finding the highest score vertex:using a priority queue with lazy delete (O((n + m) log n)) instead of scanning all scores and getting max (O(k·n+n+m), worst case O(n²)) produced was pseudo algorithm. | used as inspiration | read through and decided to adopt it so the test isn't biased because of bad implementation.
+
 
  - other:
 

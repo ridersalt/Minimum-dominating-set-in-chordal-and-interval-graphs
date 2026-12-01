@@ -62,6 +62,11 @@ add_executable(test_parser tests/test_parser.cpp)
 target_link_libraries(test_parser PRIVATE mds_core)
 add_test(NAME test_parser COMMAND test_parser)
 
+# --- Greedy tests: known optima, random graphs, comparison with a naive greedy --
+add_executable(test_greedy tests/test_greedy.cpp)
+target_link_libraries(test_greedy PRIVATE mds_core)
+add_test(NAME test_greedy COMMAND test_greedy)
+
 # --- Writer tests: round trips through the parser, interval instances ----------
 add_executable(test_writer tests/test_writer.cpp)
 target_link_libraries(test_writer PRIVATE mds_core)
