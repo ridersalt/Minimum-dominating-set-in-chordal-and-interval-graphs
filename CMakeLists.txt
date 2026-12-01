@@ -1,0 +1,58 @@
+# -----------------------------------------------------------------------------
+# Build configuration for the MDS thesis project.
+#
+# AI-generated: this file was created with Claude Code (Claude Opus 5.5) on
+# 2026-11-28. See AI_USAGE.md ([G4]).
+#
+# Toolchain: MSYS2 UCRT64 (g++, CMake, Ninja); exact versions in env/toolchain.md.
+# Build (Release), with C:\msys64\ucrt64\bin on PATH:
+#   cmake -S . -B cmake-build-release-mingw -G Ninja -DCMAKE_BUILD_TYPE=Release
+#   cmake --build cmake-build-release-mingw
+#   ctest --test-dir cmake-build-release-mingw
+# CLion: use the Release-MinGW profile (same build directory).
+# -----------------------------------------------------------------------------
+cmake_minimum_required(VERSION 3.20)
+project(mds_chordal_interval LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Default to Release so all own algorithms are measured with the same
+# optimisation flags ([C1] fairness).
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+# Link MinGW executables statically so they don't depend on whichever
+# libstdc++-6.dll comes first on PATH (Git for Windows ships an older one).
+if(MINGW)
+  add_link_options(-static)
+endif()
+
+# --- External ilp solver: HiGHS (MIT licence) --------------------------------
+# Fetched and built together with the project; the pinned tag is the version
+# that has to be recorded in env/ ([E3]) and THIRD_PARTY.md ([G3]).
+include(FetchContent)
+FetchContent_Declare(
+  highs
+  GIT_REPOSITORY https://github.com/ERGO-Code/HiGHS.git
+  GIT_TAG        v1.16.0
+  GIT_SHALLOW    TRUE
+)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING     OFF CACHE BOOL "" FORCE)
+set(ZLIB              OFF CACHE BOOL "" FORCE)  # only for compressed model files; keeps the exe DLL-free
+FetchContent_MakeAvailable(highs)
+
+enable_testing()
+
+# --- Smoke test: checks that HiGHS compiles, links and solves a tiny MIP ------
+add_executable(highs_smoke tests/highs_smoke.cpp)
+target_link_libraries(highs_smoke PRIVATE highs::highs)
+add_test(NAME highs_smoke COMMAND highs_smoke)
+
+# --- Header-only code: graph, parser and all algorithms except the ilp --------
+# INTERFACE = nothing is compiled here; linking it only adds the include paths.
+add_library(mds_core INTERFACE)
+target_include_directories(mds_core INTERFACE algorithms algorithms/common)
