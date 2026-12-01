@@ -121,3 +121,10 @@ add_test(NAME test_dp_full COMMAND test_dp_full)
 # --- Driver (added once apps/solve.cpp exists) ---------------------------------
 # add_executable(solve apps/solve.cpp)
 # target_link_libraries(solve PRIVATE mds_core mds_ilp)
+
+# --- Checker tests ([C2]): the checker is separate from algorithms/, so this target
+# does not link mds_core; it only sees the checker folder.
+add_executable(test_checker tests/test_checker.cpp)
+target_include_directories(test_checker PRIVATE checker)
+target_compile_definitions(test_checker PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_checker COMMAND test_checker)
