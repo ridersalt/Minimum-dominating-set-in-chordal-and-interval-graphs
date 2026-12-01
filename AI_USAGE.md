@@ -22,6 +22,10 @@ Format: `date | tool and model | file or section | what was produced | extent of
 
 2026-11-30 | Claude Code (Claude Opus 5.5) | algorithms/solvers/ilp/ilp.cpp  | general advice on how the ilp caller should be structured, rundown on settings and parameters, only the highs.addRows() setup (line 52-70) was fully AI generated, the rest is based on the structure given but written by hand. | highs.addRows() setup adopted unchanged, rest used as inspiration | read through the setup carefully to understand it and ran tests with it.
 
+2026-12-01 | Claude Code (Claude Opus 5.5) | no code (related is one function, see the next entry for details) | overall structure of how a solution can be recovered from the DP, produced was an explanation on how the algorithm work. | used as inspiration (one part proved too prone to mistakes, so it was generated instead, see entry below) | read through the explanation and implemented based on it.
+
+2026-12-01 | Claude Code (Claude Opus 5.5) | find_child_state() in algorithms/solvers/clique_tree_DP/DP_solution_recovery.hpp | function that finds the child states that resulted in the join, generated was a working function. | adapted most unchanged (some adaptation to fit in with the other functions) | read through the function to see what it does.
+
 
  - other:
 

@@ -100,3 +100,24 @@ add_executable(test_ilp tests/test_ilp.cpp)
 target_link_libraries(test_ilp PRIVATE mds_ilp)
 add_test(NAME test_ilp COMMAND test_ilp)
 
+# --- Clique tree tests: bags, parents, width, tree-decomposition properties ------
+add_executable(test_clique_tree tests/test_clique_tree.cpp)
+target_link_libraries(test_clique_tree PRIVATE mds_core)
+target_compile_definitions(test_clique_tree PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_clique_tree COMMAND test_clique_tree)
+
+# --- Tree DP tests: table operations against brute force and naive references --
+add_executable(test_tree_dp tests/test_tree_dp.cpp)
+target_link_libraries(test_tree_dp PRIVATE mds_core)
+target_compile_definitions(test_tree_dp PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_tree_dp COMMAND test_tree_dp)
+
+# --- Whole-graph DP tests: brute force, PEO greedy, ilp cross-check ([C3]) -------
+add_executable(test_dp_full tests/test_dp_full.cpp)
+target_link_libraries(test_dp_full PRIVATE mds_ilp)
+target_compile_definitions(test_dp_full PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_dp_full COMMAND test_dp_full)
+
+# --- Driver (added once apps/solve.cpp exists) ---------------------------------
+# add_executable(solve apps/solve.cpp)
+# target_link_libraries(solve PRIVATE mds_core mds_ilp)
