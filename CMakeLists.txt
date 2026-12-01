@@ -82,3 +82,11 @@ add_executable(test_peo_greedy tests/test_peo_greedy.cpp)
 target_link_libraries(test_peo_greedy PRIVATE mds_core)
 add_test(NAME test_peo_greedy COMMAND test_peo_greedy)
 
+# --- DmDS tests: validity, optimum bounds, reproducibility, stop criteria ---------
+# _GLIBCXX_ASSERTIONS: out-of-range vector accesses abort the test (test only, not
+# the measured builds).
+add_executable(test_dmds tests/test_dmds.cpp)
+target_link_libraries(test_dmds PRIVATE mds_core)
+target_compile_definitions(test_dmds PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_dmds COMMAND test_dmds)
+
