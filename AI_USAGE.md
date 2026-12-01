@@ -16,6 +16,8 @@ Format: `date | tool and model | file or section | what was produced | extent of
 
 2026-11-29 | Claude Code (Claude Opus 5.5) | algorithms/greedy/greedy.hpp  | advice on improving finding the highest score vertex:using a priority queue with lazy delete (O((n + m) log n)) instead of scanning all scores and getting max (O(k·n+n+m), worst case O(n²)) produced was pseudo algorithm. | used as inspiration | read through and decided to adopt it so the test isn't biased because of bad implementation.
 
+2026-11-29 | Claude Code (Claude Opus 5.5) | is_peo() in (algorithms/solvers/peo/peo_utils.hpp) | Linear-time PEO check: per vertex, its earliest later neighbour (parent) must be adjacent to all its other later neighbours; requirements collected per parent, one marking pass each, O(n + m). Attributed to Rose, Tarjan & Lueker (1976), reference still to be checked | adopted unchanged | AI compared it with a naive definition-based check on 3000 random chordal graphs with MCS and random orders and 3000 arbitrary graphs: always identical; rejects C4..C40; n = 200000 in 0.02 s; ctest 4/4 pass.
+
 
  - other:
 

@@ -71,3 +71,14 @@ add_test(NAME test_greedy COMMAND test_greedy)
 add_executable(test_writer tests/test_writer.cpp)
 target_link_libraries(test_writer PRIVATE mds_core)
 add_test(NAME test_writer COMMAND test_writer)
+
+# --- PEO tests: MCS, is_peo, right-endpoint order -------------------------------
+add_executable(test_peo tests/test_peo.cpp)
+target_link_libraries(test_peo PRIVATE mds_core)
+add_test(NAME test_peo COMMAND test_peo)
+
+# --- PEO greedy tests: brute-force optima, interval certificate, lower bounds ----
+add_executable(test_peo_greedy tests/test_peo_greedy.cpp)
+target_link_libraries(test_peo_greedy PRIVATE mds_core)
+add_test(NAME test_peo_greedy COMMAND test_peo_greedy)
+
