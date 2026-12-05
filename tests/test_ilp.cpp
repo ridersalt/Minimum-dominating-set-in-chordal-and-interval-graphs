@@ -47,7 +47,7 @@ using EdgeSet = std::set<std::pair<int, int>>;
 
 graph from_text(const std::string& text) {
     std::istringstream in(text);
-    return parse_gr(in);
+    return parse_gr(in).first;
 }
 
 graph from_edges(int n, const EdgeSet& edges) {
@@ -134,7 +134,7 @@ void check_exact(const graph& g, int opt, const std::string& name) {
     if (!s) return;
     const std::string problem = validate(g, s->ds);
     report(problem.empty(), name + " (dominating set)", problem);
-    report(s->solver == "ilp", name + " (solver name)", "solver is " + s->solver);
+    report(s->solver == Solver::ilp, name + " (solver is Solver::ilp)");
     report(s->status == Status::set_solved, name + " (status solved)", "status is " + to_string(s->status));
     report(s->optimal, name + " (marked optimal)");
     report(static_cast<int>(s->ds.size()) == opt, name + " (equals optimum)",

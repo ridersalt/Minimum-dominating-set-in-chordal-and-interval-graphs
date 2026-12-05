@@ -53,7 +53,7 @@ std::string to_string(const std::vector<int>& v) {
 std::string run_case(const Case& c) {
     std::istringstream in(c.input);
     try {
-        graph g = parse_gr(in);
+        graph g = parse_gr(in).first;
         if (!c.expect_ok) return "expected an error containing \"" + c.error_part + "\", but parsing succeeded";
         if (g.n != c.n) return "n = " + std::to_string(g.n) + ", expected " + std::to_string(c.n);
         if (g.m != c.m) return "m = " + std::to_string(g.m) + ", expected " + std::to_string(c.m);

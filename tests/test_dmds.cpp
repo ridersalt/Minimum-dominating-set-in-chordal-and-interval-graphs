@@ -51,7 +51,7 @@ using EdgeSet = std::set<std::pair<int, int>>;
 
 graph from_text(const std::string& text) {
     std::istringstream in(text);
-    return parse_gr(in);
+    return parse_gr(in).first;
 }
 
 graph from_edges(int n, const EdgeSet& edges) {
@@ -135,7 +135,7 @@ void check_common(const graph& g, const solution& s, const std::string& name) {
     const std::string problem = validate(g, s.ds);
     report(problem.empty(), name + " (dominating set)", problem);
     report(s.status == Status::set_solved, name + " (status)", "status is " + to_string(s.status));
-    report(s.solver == "dmds", name + " (solver name)", "solver is " + s.solver);
+    report(s.solver == Solver::simplified_dmds, name + " (solver is Solver::simplified_dmds)");
     report(!s.optimal, name + " (heuristic never claims optimality)");
     for (const char* key : {"iterations", "seed", "alpha", "bms_t"})
         report(s.info.count(key) == 1, name + " (info[\"" + key + "\"] set)");

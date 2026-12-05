@@ -11,13 +11,16 @@
 #include <stdexcept>
 
 // takes a .gr graph (PACE CHALLENGE 2025 format) and transforms it into a CSR format
-inline graph parse_gr(std::istream& in) {
+inline std::pair<graph, std::vector<Interval>> parse_gr(std::istream& in, bool interval = false) {
     if (!in) throw std::runtime_error("error reading input");
+    std::vector<Interval> intervals;
+    std::vector<bool> seen;
 
     int n = 0;
     long long m = 0;
     bool headerFound = false;
     long long lineN = 0;
+    std::string meta;
 
     std::vector<std::pair<int,int>> edges;
     std::vector<int> deg;
@@ -37,10 +40,32 @@ inline graph parse_gr(std::istream& in) {
         // empty line
         if ( line.empty() ) continue; // throw std::runtime_error("empty line detected, line " + std::to_string(i))
 
-        // comment
-        if (line[0] == 'c') continue;
-
         std::istringstream entry(line);
+        // comment
+        if (line[0] == 'c') {
+            if (interval) {
+                int v, l, r;
+                std::string c;
+                error_if(!(entry >> c) || c != "c","comment format wrong, line " + std::to_string(lineN));
+                if(!(entry >> meta) || meta != "interval") continue;
+
+                // interval read before header
+                error_if(!headerFound, "interval line before header, line " + std::to_string(lineN));
+
+                error_if(!(entry >> v >> l >> r),"l and r not integers, line " + std::to_string(lineN));
+                error_if(v < 1 || v > n, "naming error, line " + std::to_string(lineN));
+                error_if(seen[v-1], "duplicate interval name detected, line " + std::to_string(lineN));
+                error_if(l < 0 || r < 0, "negative interval bounds read, line " + std::to_string(lineN));
+                error_if(l > r, "l shouldn't be higher than r, line " + std::to_string(lineN));
+                error_if(!(entry >> std::ws).eof(),"each interval should consist of 3 values, line " + std::to_string(lineN));
+
+                // add interval
+                seen[v-1] = true;
+                intervals[v-1] = {.l = l, .r = r};
+            }
+            continue;
+        }
+
         if (line[0] == 'p') {
             // more than one header
             error_if (headerFound == true, "multiple headers, line " + std::to_string(lineN));
@@ -65,7 +90,13 @@ inline graph parse_gr(std::istream& in) {
 
             // degrees of the vertices
             deg.resize(n, 0);
-            
+
+            // intervals vector
+            if (interval) {
+                intervals.resize(n);
+                seen.resize(n, false);
+            }
+
             headerFound = true;
             continue;
         }
@@ -91,6 +122,10 @@ inline graph parse_gr(std::istream& in) {
 
     error_if(edges.size() != static_cast<size_t>(m),"error reading edges");
 
+    for (int i = 0; i < seen.size(); i++) {
+        error_if(!seen[i], "missing interval " + std::to_string(i+1));
+    }
+
     // fill in offsets
     for (int i = 0; i < n; i++) offsets[i + 1] = offsets[i] + deg[i];
 
@@ -114,15 +149,15 @@ inline graph parse_gr(std::istream& in) {
     graph.offsets = std::move(offsets);
     graph.neighbors = std::move(neighbors);
 
-    return graph;
+    return {graph, intervals};
 }
 
 // Convenience wrapper: opens the file and adds the path to error messages
-inline graph parse_gr_file(const std::filesystem::path& path) {
+inline std::pair<graph, std::vector<Interval>> parse_gr_file(const std::filesystem::path& path, bool interval = false) {
     std::ifstream in(path);
     error_if(!in, "cannot open file: " + path.string());
     try {
-        return parse_gr(in);
+        return parse_gr(in, interval);
     } catch (const std::runtime_error& e) {
         throw std::runtime_error(path.string() + ": " + e.what());
     }

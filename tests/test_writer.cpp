@@ -65,7 +65,7 @@ void round_trip(const std::string& name, int n, const std::vector<std::pair<int,
     try {
         write_gr(text, n, edges, {});
         std::istringstream in(text.str());
-        const graph g = parse_gr(in);
+        const graph g = parse_gr(in).first;
         report(g.n == n, name + " (n)", "n = " + std::to_string(g.n) + ", expected " + std::to_string(n));
         report(g.m == static_cast<long long>(edges.size()), name + " (m)");
         report(edges_of(g) == normalised(edges), name + " (edges)");
@@ -166,7 +166,7 @@ int main() {
             std::ostringstream text;
             write_interval_gr(text, intervals, {});
             std::istringstream in(text.str());
-            const graph g = parse_gr(in);
+            const graph g = parse_gr(in).first;
             report(edges_of(g) == expected, name + " (edges after round trip)");
 
             std::vector<int> order(n);

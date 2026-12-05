@@ -54,7 +54,7 @@ void report(bool ok, const std::string& name, const std::string& detail = "") {
 
 graph from_text(const std::string& text) {
     std::istringstream in(text);
-    return parse_gr(in);
+    return parse_gr(in).first;
 }
 
 graph from_edges(int n, const std::set<std::pair<int, int>>& edges) {

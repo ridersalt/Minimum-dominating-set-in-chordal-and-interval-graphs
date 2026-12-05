@@ -11,21 +11,6 @@ inline void error_if(bool condition, const std::string& message) {
     if (condition) throw std::runtime_error(message);
 }
 
-enum class Solver { greedy, greedy_reduced, peo_greedy, interval_sweep, simplified_dmds, tree_dp, ilp};
-
-inline Solver solver_from_name(const std::string& name) {
-    if (name == "greedy")     return Solver::greedy;
-    if (name == "greedy_reduced") return Solver::greedy_reduced;
-    if (name == "peo_greedy") return Solver::peo_greedy;
-    if (name == "sweep")      return Solver::interval_sweep;
-    if (name == "dmds")       return Solver::simplified_dmds;
-    if (name == "dp")         return Solver::tree_dp;
-    if (name == "ilp")        return Solver::ilp;
-
-    error_if(true, "unknown solver: " + name);
-    return {};  // not reached
-}
-
 struct Interval { int l, r; };
 
 struct StopCriterion {

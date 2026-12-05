@@ -48,7 +48,7 @@ using EdgeSet = std::set<std::pair<int, int>>;
 
 graph from_text(const std::string& text) {
     std::istringstream in(text);
-    return parse_gr(in);
+    return parse_gr(in).first;
 }
 
 graph from_edges(int n, const EdgeSet& edges) {
