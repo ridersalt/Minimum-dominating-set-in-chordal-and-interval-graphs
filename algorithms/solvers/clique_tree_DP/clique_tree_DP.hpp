@@ -50,7 +50,7 @@ inline CliqueTree build_clique_tree(const graph& gr, const std::vector<int>& ord
 
 inline solution clique_tree_DP(const graph& gr, Recovery recover_sol, const int max_bag_size = 14) {
     solution result;
-    result.solver = "tree_dp";
+    result.solver = Solver::tree_dp;
 
     // guard against huge memory allocation (3^19 ints is 4.6 GB)
     error_if(max_bag_size > 19, "max width too high, aborted");

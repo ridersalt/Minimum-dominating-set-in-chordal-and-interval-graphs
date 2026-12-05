@@ -30,7 +30,7 @@ inline solution greedy(const graph &gr, const bool red = false) {
     int dominated = 0;
 
     if (red) {
-        result.solver = "greedy_reduced";
+        result.solver = Solver::greedy_reduced;
         // compute the reduction if the flag is set
         const std::vector<bool> reduction = reduce(gr);
 
@@ -59,7 +59,7 @@ inline solution greedy(const graph &gr, const bool red = false) {
             undominated_neighbors[u] = count;
         }
     } else {
-        result.solver = "greedy";
+        result.solver = Solver::greedy;
         // calculate the number of undominated neighbors of each vertex
         for (int i = 0; i < gr.n; ++i) {
             undominated_neighbors[i] = gr.degree(i) + 1;

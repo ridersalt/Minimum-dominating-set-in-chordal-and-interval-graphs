@@ -296,7 +296,7 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
     result.ds = ds;
 
     // add info
-    result.solver = "dmds";
+    result.solver = Solver::simplified_dmds;
     result.status = Status::set_solved;
     result.info["iterations"] = std::to_string(iter);
     result.info["seed"] = std::to_string(seed);

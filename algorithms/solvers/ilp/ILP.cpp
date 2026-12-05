@@ -92,7 +92,7 @@ namespace {
 
 solution ilp(const graph& gr, const IlpParams& params) {
     solution result;
-    result.solver = "ilp";
+    result.solver = Solver::ilp;
 
     // trivial cases of n=0 and n=1
     if (gr.n <= 1) {

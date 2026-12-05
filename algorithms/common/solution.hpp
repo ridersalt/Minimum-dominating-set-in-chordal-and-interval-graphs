@@ -18,7 +18,7 @@ inline std::string to_string(const Status s) {
 
 struct solution {
     std::vector<int> ds; // 0-indexed
-    std::string solver;
+    Solver solver;
     bool optimal = false;
     Status status = Status::error;
     // additional information, like lower bound, is it optimal, etc...
