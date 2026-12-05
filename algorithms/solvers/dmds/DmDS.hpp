@@ -8,8 +8,8 @@
 #include "../greedy/greedy.hpp"
 #include "../../common/graph.hpp"
 #include "../../common/solution.hpp"
-#include "vertexset.hpp"
 #include "../../common/utils.hpp"
+#include "vertexset.hpp"
 
 inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_t seed = 1, double alpha = 0.5, int bms_t = 50) {
     solution result;
@@ -22,8 +22,8 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
     // random generator
     std::mt19937_64 rng(seed);
 
-    // use the greedy strategy as base for improvement
-    std::vector<int> ds = greedy(gr).ds;
+    // use the greedy strategy as base for improvement (with reduction activated)
+    std::vector<int> ds = greedy(gr, true).ds;
 
     // frequency
     std::vector<int> freq(gr.n, 0);
@@ -218,7 +218,7 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
             if (d_set.size() < static_cast<int>(ds.size())) ds = d_set.get_items();
 
             // catch for n = 0
-            if (ds.size() == 0) break;
+            if (ds.empty()) break;
 
             // exit if 1 vertex is enough to dominate everything
             if (ds.size() == 1) break;

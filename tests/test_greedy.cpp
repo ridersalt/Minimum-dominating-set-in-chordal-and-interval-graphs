@@ -11,6 +11,15 @@
 //      (in order of selection), which checks the priority-queue bookkeeping;
 //    - no vertex of the result is redundant (minimality after redundancy removal);
 //    - for n <= 12: |D| >= optimum (brute force) and |D| <= H(Delta+1) * optimum.
+// 3. Reduction rules (greedy(g, true), algorithms/common/reduce.hpp), on random
+//    graphs with many leaves and isolated vertices:
+//    - reduce() marks exactly the expected vertices (own reference): every
+//      isolated vertex, the neighbour of every leaf, and the lower end of an
+//      isolated edge (K2);
+//    - the result is a minimal dominating set without duplicates and contains
+//      every forced vertex (a forced vertex is never redundant);
+//    - for n <= 12: |D| >= optimum (brute force);
+//    - on graphs where no rule applies, greedy(g, true) equals greedy(g).
 // Exit code 0 if all checks pass, 1 otherwise.
 //
 // Note: the domination check here is a local helper. Once checker/ exists ([C2]),
@@ -19,6 +28,7 @@
 #include "../algorithms/solvers/greedy/greedy.hpp"
 #include "parser.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
 #include <random>
@@ -153,9 +163,9 @@ int brute_force_optimum(const graph& g) {
 }
 
 // Runs greedy(); an exception is reported as a failure instead of ending the test.
-solution run_greedy(const graph& g, const std::string& name) {
+solution run_greedy(const graph& g, const std::string& name, bool use_reduction = false) {
     try {
-        return greedy(g);
+        return greedy(g, use_reduction);
     } catch (const std::exception& e) {
         report(false, name, std::string("exception: ") + e.what());
         solution failed_run;
@@ -178,6 +188,42 @@ void known_case(const std::string& name, const std::string& text, std::size_t ex
     report(s.status == Status::set_solved, name + " (status)", "status is " + to_string(s.status));
     report(s.ds.size() == expected_size, name + " (size)",
            "|D| = " + std::to_string(s.ds.size()) + ", expected " + std::to_string(expected_size));
+}
+
+// Expected forced vertices, written independently of reduce(): isolated vertices,
+// the neighbour of a leaf, and the lower end of an isolated edge.
+std::vector<bool> expected_forced(const graph& g) {
+    std::vector<bool> forced(g.n, false);
+    for (int v = 0; v < g.n; ++v) {
+        if (g.degree(v) == 0) forced[v] = true;
+        if (g.degree(v) != 1) continue;
+        const int u = g.neighbors_of(v)[0];
+        if (g.degree(u) == 1) forced[std::min(u, v)] = true;
+        else forced[u] = true;
+    }
+    return forced;
+}
+
+// Random graph with many leaves and isolated vertices: pendant vertices on a
+// growing core, some extra core edges, isolated vertices and isolated edges.
+std::set<std::pair<int, int>> random_leafy_edges(int n, std::mt19937& rng) {
+    std::set<std::pair<int, int>> edges;
+    for (int v = 1; v < n; ++v) {
+        const int kind = static_cast<int>(rng() % 6);
+        if (kind == 0) continue;                                    // isolated (for now)
+        if (kind == 1 && v + 1 < n) {                               // isolated edge
+            edges.insert({v, v + 1});
+            ++v;
+            continue;
+        }
+        const int u = static_cast<int>(rng() % v);
+        edges.insert({std::min(u, v), std::max(u, v)});             // pendant on the core
+        if (kind >= 4) {                                            // extra core edge
+            const int w = static_cast<int>(rng() % v);
+            if (w != u) edges.insert({std::min(u, w), std::max(u, w)});
+        }
+    }
+    return edges;
 }
 
 } // namespace
@@ -232,6 +278,48 @@ int main() {
             report(size <= bound + 1e-9, name + " (within H(Delta+1) * optimum)",
                    "|D| = " + std::to_string(size) + ", bound " + std::to_string(bound));
         }
+    }
+
+    // --- 3. Reduction rules ---------------------------------------------------------
+    for (int t = 0; t < 2000; ++t) {
+        const int n = 1 + static_cast<int>(rng() % 40);
+        const graph g = from_edges(n, random_leafy_edges(n, rng));
+        const std::string name = "reduction #" + std::to_string(t) + " (n=" + std::to_string(n) +
+                                 ", m=" + std::to_string(g.m) + ")";
+
+        const std::vector<bool> forced = expected_forced(g);
+        report(reduce(g) == forced, name + " (reduce marks the expected vertices)");
+
+        const solution s = run_greedy(g, name, true);
+        const std::string problem = validate(g, s.ds);
+        report(problem.empty(), name + " (dominating set)", problem);
+        const std::string redundant = check_minimal(g, s.ds);
+        report(redundant.empty(), name + " (minimal)", redundant);
+        bool contains_forced = true;
+        for (int v = 0; v < n; ++v)
+            if (forced[v] && std::find(s.ds.begin(), s.ds.end(), v) == s.ds.end()) contains_forced = false;
+        report(contains_forced, name + " (contains every forced vertex)");
+        if (n <= 12) {
+            const int opt = brute_force_optimum(g);
+            report(static_cast<int>(s.ds.size()) >= opt, name + " (not below optimum)",
+                   "|D| = " + std::to_string(s.ds.size()) + " < optimum " + std::to_string(opt));
+        }
+    }
+    // no rule applies (cycle plus chords, minimum degree >= 2): same result as plain greedy
+    for (int t = 0; t < 300; ++t) {
+        const int n = 3 + static_cast<int>(rng() % 30);
+        std::set<std::pair<int, int>> edges;
+        for (int v = 0; v < n; ++v) {
+            const int w = (v + 1) % n;
+            edges.insert({std::min(v, w), std::max(v, w)});
+        }
+        for (int e = 0; e < n / 2; ++e) {
+            const int u = static_cast<int>(rng() % n), v = static_cast<int>(rng() % n);
+            if (u != v) edges.insert({std::min(u, v), std::max(u, v)});
+        }
+        const graph g = from_edges(n, edges);
+        const std::string name = "no rule applies #" + std::to_string(t) + " (n=" + std::to_string(n) + ")";
+        report(run_greedy(g, name, true).ds == run_greedy(g, name).ds, name + " (same result as without reduction)");
     }
 
     std::cout << passed << "/" << (passed + failed) << " greedy checks passed\n";
