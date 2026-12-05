@@ -128,3 +128,9 @@ add_executable(test_checker tests/test_checker.cpp)
 target_include_directories(test_checker PRIVATE checker)
 target_compile_definitions(test_checker PRIVATE _GLIBCXX_ASSERTIONS)
 add_test(NAME test_checker COMMAND test_checker)
+
+# --- Generator tests: host tree, subtrees, PEO and omega, interval model ------------
+add_executable(test_generators tests/test_generators.cpp)
+target_link_libraries(test_generators PRIVATE mds_core)
+target_compile_definitions(test_generators PRIVATE _GLIBCXX_ASSERTIONS)
+add_test(NAME test_generators COMMAND test_generators)

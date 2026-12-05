@@ -1,7 +1,9 @@
 #pragma once
+#include <algorithm>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <numeric>
 
 #include "graph.hpp"
 
@@ -16,25 +18,73 @@ inline void error_if(bool condition, const std::string& message) {
     if (condition) throw std::runtime_error(message);
 }
 
+inline graph graph_from_edges(const int n, const std::vector<std::pair<int,int>>& edges, const std::vector<int>& deg) {
+    // offsets vector
+    std::vector<int> offsets(n + 1, 0);
+
+    // neighbors vector
+    std::vector<int> neighbors(2 * edges.size());
+
+    // fill in offsets
+    for (int i = 0; i < n; i++) offsets[i + 1] = offsets[i] + deg[i];
+
+    // fill the neighbors vector
+    std::vector<int> pos(offsets.begin(), offsets.end() - 1);
+    for (auto [x, y] : edges) {
+        neighbors[pos[x]++] = y;
+        neighbors[pos[y]++] = x;
+    }
+
+    // sort the neighbor sublists
+    for (int i = 0; i < n; i++) {
+        auto b = neighbors.begin() + offsets[i], e = neighbors.begin() + offsets[i + 1];
+        std::sort(b, e);
+        error_if(std::adjacent_find(b, e) != e, "duplicate edge detected");
+    }
+
+    graph graph;
+    // load the graph
+    graph.n = n; graph.m = static_cast<long long>(edges.size());
+    graph.offsets = std::move(offsets);
+    graph.neighbors = std::move(neighbors);
+
+    return graph;
+}
+
 // Two closed intervals overlap if neither ends before the other starts.
-// Decide the convention for touching endpoints ([1,3] and [3,5]) and write it down.
+// for touching endpoints (example: [1,3] and [3,5]) they are considered overlapping.
 inline std::vector<std::pair<int,int>> interval_edges(const std::vector<Interval>& intervals) {
     // vector that stores the egdes
     std::vector<std::pair<int,int>> edges;
 
+    // sort intervals
+    std::vector<int> order(intervals.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::ranges::sort(order, {}, [&](const int i) { return std::pair(intervals[i].l, i); });
+
     // create an edge if the intervals overlap
-    for (int u = 0; u < static_cast<int>(intervals.size()); ++u) {
-        for (int v = u + 1; v < static_cast<int>(intervals.size()); ++v) {
-            if (intervals[u].l <= intervals[v].r && intervals[v].l <= intervals[u].r) {
-                edges.emplace_back(u, v);
-            }
+    for (int a = 0; a < static_cast<int>(order.size()); ++a) {
+        const int u = order[a];
+
+        for (int b = a + 1; b < static_cast<int>(order.size()); ++b) {
+            const int v = order[b];
+
+            // stop when v starts after u ends
+            if (intervals[v].l > intervals[u].r) break;
+
+            // add interval
+            edges.emplace_back(std::min(u, v), std::max(u, v));
         }
     }
-
 
     return edges;
 }
 
-inline bool check_dominated(graph& gr, std::vector<int>& ds) {
-    return false;
+inline graph graph_from_interval(const int n, const std::vector<Interval>& intervals) {
+    std::vector<std::pair<int,int>> edges = interval_edges(intervals);
+    std::vector<int> deg(n, 0);
+    for (auto [first, second] : edges) {
+        ++deg[first]; ++deg[second];
+    }
+    return graph_from_edges(n, edges, deg);
 }
