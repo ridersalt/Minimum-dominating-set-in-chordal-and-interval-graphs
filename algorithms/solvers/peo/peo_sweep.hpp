@@ -84,7 +84,7 @@ inline solution peo_sweep(const graph& gr, const std::vector<Interval>* interval
 
     // fill in missing fields in the result
     result.status = Status::set_solved;
-    result.solver = intervals ? Solver::peo_greedy : Solver::interval_sweep;
+    result.solver = intervals ? Solver::interval_sweep : Solver::peo_greedy;
 
     return result;
 }
