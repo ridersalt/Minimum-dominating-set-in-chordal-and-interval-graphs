@@ -147,3 +147,10 @@ add_executable(test_generators tests/test_generators.cpp)
 target_link_libraries(test_generators PRIVATE mds_core)
 target_compile_definitions(test_generators PRIVATE _GLIBCXX_ASSERTIONS)
 add_test(NAME test_generators COMMAND test_generators)
+
+# --- Reference cases [C4]: every solver on instances/reference/ against the stored optimum
+add_executable(test_reference tests/test_reference.cpp)
+target_link_libraries(test_reference PRIVATE mds_core mds_ilp)
+target_compile_definitions(test_reference PRIVATE _GLIBCXX_ASSERTIONS
+        REFERENCE_DIR="${CMAKE_SOURCE_DIR}/instances/reference")
+add_test(NAME test_reference COMMAND test_reference)
