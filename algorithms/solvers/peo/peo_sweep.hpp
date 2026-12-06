@@ -74,6 +74,7 @@ inline solution peo_sweep(const graph& gr, const std::vector<Interval>* interval
     // record optimality
     if (disjoint) {
         result.optimal = true;
+        result.optimum = static_cast<int>(result.ds.size());
     } else {
         // lower bound calculation if not optimal
         const int lower_bound = calculate_lower_bound(gr, witnesses);

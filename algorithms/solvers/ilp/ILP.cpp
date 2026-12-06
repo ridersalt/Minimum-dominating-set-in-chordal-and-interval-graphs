@@ -101,8 +101,10 @@ solution ilp(const graph& gr, const IlpParams& params) {
 
         if (gr.n == 0) { // n=0
             result.ds = {};
+            result.optimum = 0;
         } else {         // n=1
             result.ds = {0};
+            result.optimum = 1;
         }
 
         return result;
@@ -140,6 +142,7 @@ solution ilp(const graph& gr, const IlpParams& params) {
             result.status  = Status::set_solved;
             result.optimal = true;
             result.ds      = extract_set(highs, gr.n);
+            result.optimum = static_cast<int>(result.ds.size());
             break;
 
         // timeout, extract non-optimal solution if found

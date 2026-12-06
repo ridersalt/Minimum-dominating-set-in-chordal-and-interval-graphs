@@ -6,13 +6,13 @@
 // See AI_tests.md ([G4]).
 //
 // Every graph is solved twice: with Recovery::set (status set_solved, ds must be a
-// dominating set marked optimal, |ds| = info["optimum"]) and with
-// Recovery::optimum_only (status optimum_solved, marked optimal, info["optimum"]
+// dominating set marked optimal, |ds| = optimum) and with
+// Recovery::optimum_only (status optimum_solved, marked optimal, optimum
 // the same value).
 // 1. Hand-picked graphs with known optimum (paths, star, isolated vertices, two
 //    triangles, 3-sun, clique, several components).
 // 2. Rejections: C4 (not chordal) gives status error; a clique above max_bag_size
-//    gives status oom with info["omega"].
+//    gives status oom with omega recorded.
 // 3. Random chordal graphs, n <= 16: optimum equals brute force.
 // 4. Random interval graphs, n <= 300: optimum equals the certified PEO greedy.
 // 5. Random chordal graphs, n <= 300, small cliques: optimum equals the ilp ([C3]).
@@ -135,10 +135,8 @@ std::optional<solution> run_dp(const graph& g, Recovery recover, const std::stri
     }
 }
 
-std::optional<int> info_optimum(const solution& s) {
-    const auto it = s.info.find("optimum");
-    if (it == s.info.end()) return std::nullopt;
-    return std::stoi(it->second);
+std::optional<int> recorded_optimum(const solution& s) {
+    return s.optimum;
 }
 
 // Solves g with and without recovery and checks that both runs agree. Returns the
@@ -154,16 +152,16 @@ std::optional<int> dp_optimum(const graph& g, const std::string& name) {
     const std::string problem = validate(g, with_set->ds);
     report(problem.empty(), name + " [recover] (dominating set)", problem);
     const int size = static_cast<int>(with_set->ds.size());
-    const auto opt_set = info_optimum(*with_set);
-    report(opt_set && *opt_set == size, name + " [recover] (|ds| = info[\"optimum\"])",
-           "|ds| " + std::to_string(size) + ", info " + (opt_set ? std::to_string(*opt_set) : "missing"));
+    const auto opt_set = recorded_optimum(*with_set);
+    report(opt_set && *opt_set == size, name + " [recover] (|ds| = optimum)",
+           "|ds| " + std::to_string(size) + ", optimum " + (opt_set ? std::to_string(*opt_set) : "missing"));
 
     report(without_set->status == Status::optimum_solved, name + " [no recover] (status optimum_solved)",
            "status " + to_string(without_set->status));
     report(without_set->optimal, name + " [no recover] (marked optimal)");
-    const auto opt = info_optimum(*without_set);
-    report(opt && *opt == size, name + " [no recover] (same optimum in info[\"optimum\"])",
-           "info " + (opt ? std::to_string(*opt) : "missing") + ", recovered |ds| " + std::to_string(size));
+    const auto opt = recorded_optimum(*without_set);
+    report(opt && *opt == size, name + " [no recover] (same optimum)",
+           "optimum " + (opt ? std::to_string(*opt) : "missing") + ", recovered |ds| " + std::to_string(size));
     return size;
 }
 
@@ -200,7 +198,7 @@ int main() {
         const graph k5 = from_text("p ds 5 10\n1 2\n1 3\n1 4\n1 5\n2 3\n2 4\n2 5\n3 4\n3 5\n4 5\n");
         const solution s = clique_tree_DP(k5, Recovery::set, 4);
         report(s.status == Status::oom, "K5 with max_bag_size 4 gives status oom", "status " + to_string(s.status));
-        report(s.info.count("omega") && s.info.at("omega") == "5", "K5 with max_bag_size 4 records omega = 5");
+        report(s.omega == 5, "K5 with max_bag_size 4 records omega = 5");
         report(s.ds.empty(), "K5 over the cap returns no set");
     }
 

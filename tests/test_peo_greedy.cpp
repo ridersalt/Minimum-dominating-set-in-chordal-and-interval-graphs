@@ -134,9 +134,12 @@ std::optional<int> recorded_lower_bound(const solution& s) {
     return std::stoi(it->second);
 }
 
+// The order is recorded through the solver: interval_sweep uses the right-endpoint
+// order, peo_greedy the MCS order.
 std::string order_source(const solution& s) {
-    const auto it = s.info.find("order");
-    return it == s.info.end() ? "(none)" : it->second;
+    if (s.solver == Solver::interval_sweep) return "right_endpoint";
+    if (s.solver == Solver::peo_greedy) return "mcs";
+    return "(other solver)";
 }
 
 // Runs peo_sweep; an exception is reported as a failure instead of ending the test.
@@ -164,7 +167,7 @@ void check_common(const graph& g, const solution& s, const std::string& expected
     report(problem.empty(), name + " (dominating set)", problem);
     report(s.status == Status::set_solved, name + " (status)", "status is " + to_string(s.status));
     report(order_source(s) == expected_order, name + " (order source)",
-           "info[\"order\"] is " + order_source(s) + ", expected " + expected_order);
+           "solver gives order " + order_source(s) + ", expected " + expected_order);
 
     // not certified -> a lower bound below |D| must be recorded
     const std::optional<int> lb = recorded_lower_bound(s);

@@ -66,7 +66,7 @@ inline solution clique_tree_DP(const graph& gr, Recovery recover_sol, const int 
             result.status = Status::set_solved;
         }
 
-        result.info["optimum"] = std::to_string(0);
+        result.optimum = 0;
 
         return result;
     }
@@ -85,7 +85,7 @@ inline solution clique_tree_DP(const graph& gr, Recovery recover_sol, const int 
     // check for max size, as at high width, int would overflow and memory would run out
     if (tree.width + 1 > max_bag_size) {
         result.status = Status::oom;
-        result.info["omega"] = std::to_string(tree.width + 1);
+        result.omega = tree.width + 1;
         return result;
     }
 
@@ -146,7 +146,7 @@ inline solution clique_tree_DP(const graph& gr, Recovery recover_sol, const int 
         result.info["result"] = "solution not recovered";
     }
 
-    result.info["optimum"] = std::to_string(optimum);
+    result.optimum = optimum;
     result.optimal = true;
 
 
