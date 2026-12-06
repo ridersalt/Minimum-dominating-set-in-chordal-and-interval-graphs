@@ -1,0 +1,9 @@
+c source hand
+c gamma 2
+c class not chordal
+p ds 5 5
+1 2
+2 3
+3 4
+1 4
+4 5

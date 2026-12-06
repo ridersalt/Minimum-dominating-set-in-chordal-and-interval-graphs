@@ -1,0 +1,20 @@
+c source hand
+c gamma 1
+c omega 4
+c class chordal
+p ds 8 15
+1 2
+1 3
+1 4
+1 5
+1 6
+1 7
+1 8
+2 3
+3 4
+3 5
+3 8
+4 5
+4 6
+4 7
+6 7
