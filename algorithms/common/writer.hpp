@@ -49,9 +49,11 @@ inline void write_interval_gr(std::ostream& out,
 }
 
 inline void write_solution(std::ostream& out, const solution& result, const std::string& checker_result,
-    const std::vector<std::string>& log, const std::chrono::duration<double> duration, const Options& opt) {
+    const std::vector<std::string>& log, const std::chrono::duration<double> duration,
+    const double memory, const Options& opt, const std::string& git_commit) {
     if (opt.verbose) {
         // print the solver and status
+        out << "c built from commit: " << git_commit << "\n";
         out << "c solver: " << to_string(result.solver) << "\n";
         out << "c status: " << to_string(result.status) << "\n";
         out << "c optimal: " << (result.optimal ? "true" : "false") << "\n";
@@ -60,6 +62,7 @@ inline void write_solution(std::ostream& out, const solution& result, const std:
             out << "c omega: " << *result.omega << "\n";
         } else out << "c the graph isn't chordal"<< "\n";
         out << "c duration: " << duration.count() << " s\n";
+        out << "c memory peak: " << memory << "MiB\n";
         out << "c options:\n";
         out << "c - instance: " << opt.instance << "\n";
         out << "c - seed: " << opt.seed << "\n";

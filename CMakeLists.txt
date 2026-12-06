@@ -122,6 +122,19 @@ add_test(NAME test_dp_full COMMAND test_dp_full)
 add_executable(solve apps/solve.cpp apps/memory/memory.cpp)
 target_link_libraries(solve PRIVATE mds_core mds_ilp psapi)
 
+# git commit of the source the driver was built from
+find_package(Git QUIET)
+execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE GIT_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND ${GIT_EXECUTABLE} status --porcelain --untracked-files=no
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE GIT_DIRTY)
+if(GIT_DIRTY)
+  set(GIT_COMMIT "${GIT_COMMIT}-dirty")
+endif()
+target_compile_definitions(solve PRIVATE GIT_COMMIT="${GIT_COMMIT}")
+
 # --- Checker tests ([C2]): the checker is separate from algorithms/, so this target
 # does not link mds_core; it only sees the checker folder.
 add_executable(test_checker tests/test_checker.cpp)

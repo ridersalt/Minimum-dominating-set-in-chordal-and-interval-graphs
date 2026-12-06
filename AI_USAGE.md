@@ -31,4 +31,6 @@ Format: `date | tool and model | file or section | what was produced | extent of
 
 2026-11-28 | Claude Code (Claude Opus 5.5) | env/toolchain.md, CMakeLists.txt (build instructions header) | Toolchain record (versions read from the machine) and updated build commands for MSYS2/Ninja | adopted unchanged | checked each entry.
 
-2026-11-30 | Claude Code (Claude Opus 5.5) | env/toolchain.md (HiGHS details) | HiGHS commit hash, run-time version, build options and the solver options used by ILP.cpp | adopted unchanged | TODO
+2026-11-30 | Claude Code (Claude Opus 5.5) | env/toolchain.md (HiGHS details) | HiGHS commit hash, run-time version, build options and the solver options used by ILP.cpp | adopted unchanged | checked the entries
+
+2026-12-06  Claude Code (Claude Opus 5.5) | CMakeLists.txt | recommendation to add the current git hash to the data output of tests | followed the recommendation and adopted the generated CMake snippet unchanged | read through the CMake snipped and added it, also added a default "unknown" value in solve.cpp

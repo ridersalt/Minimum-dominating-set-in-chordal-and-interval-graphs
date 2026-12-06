@@ -1,3 +1,7 @@
+#ifndef GIT_COMMIT
+#define GIT_COMMIT "unknown"
+#endif
+
 #include <iostream>
 #include <climits>
 #include <chrono>
@@ -164,10 +168,10 @@ int main(const int argc, char** argv) {
             std::ofstream file(opt.solution_path);
             error_if(!file, "cannot open solution file: " + opt.solution_path);
             // write to it
-            write_solution(file, result, checker_result, log, duration, opt);
+            write_solution(file, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
             error_if(!file, "error while writing solution file: " + opt.solution_path);
         } else { // write to cout
-            write_solution(std::cout, result, checker_result, log, duration, opt);
+            write_solution(std::cout, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
         }
 
     } catch (const std::exception& e) {
