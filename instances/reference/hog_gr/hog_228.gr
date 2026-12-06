@@ -1,0 +1,14 @@
+c source hog id 228
+c gamma 4
+c omega 4
+p ds 8 10
+1 5
+2 6
+3 7
+4 8
+5 6
+5 7
+5 8
+6 7
+6 8
+7 8
