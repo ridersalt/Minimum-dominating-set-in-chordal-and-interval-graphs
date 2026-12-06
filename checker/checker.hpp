@@ -55,7 +55,7 @@ inline std::pair<bool, std::vector<std::string>> check_dominance(std::istream& i
     for (int u = 0; u < n; ++u) {
         if (!in_ds[u] && !dominated[u]) {
             dominating = false;
-            log.push_back("vertex " + std::to_string(u + 1) + " is not dominated");
+            log.push_back(std::to_string(u + 1) + " is not dominated");
         }
     }
 

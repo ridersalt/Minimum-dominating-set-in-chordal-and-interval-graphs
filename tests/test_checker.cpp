@@ -47,7 +47,7 @@ std::pair<bool, std::vector<std::string>> run(const std::string& text, const std
 }
 
 std::string undominated_message(int v_one_based) {
-    return "vertex " + std::to_string(v_one_based) + " is not dominated";
+    return std::to_string(v_one_based) + " is not dominated";
 }
 
 // Checks result and log; expected_undominated is 1-indexed.
