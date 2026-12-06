@@ -23,8 +23,8 @@ enum class Status { set_solved, optimum_solved, timeout, oom, error };
 
 inline std::string to_string(const Status s) {
     switch (s) {
-        case Status::set_solved:  return "solved";
-        case Status::optimum_solved: return "optimum solved";
+        case Status::set_solved:  return "set_solved";
+        case Status::optimum_solved: return "optimum_solved";
         case Status::timeout: return "timeout";
         case Status::oom:     return "oom";
         case Status::error:   return "error";

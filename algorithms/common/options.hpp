@@ -17,4 +17,5 @@ struct Options {
     int max_bag = 14;
     bool recover = true;
     bool verbose = false;
+    bool print_solution = false;
 };
