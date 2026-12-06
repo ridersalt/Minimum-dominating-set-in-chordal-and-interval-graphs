@@ -16,6 +16,7 @@ inline solution greedy(const graph &gr, const bool red = false) {
 
     if (gr.n == 0) {
         result.status = Status::set_solved;
+        result.solver  = red ? Solver::greedy_reduced : Solver::greedy;
         return result;
     }
 
