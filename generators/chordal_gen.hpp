@@ -100,7 +100,7 @@ inline std::pair<graph, std::pair<int, std::vector<int>>> chordal_gen(const int 
             std::ranges::set_intersection(subtrees[i].begin(), subtrees[i].end(), subtrees[j].begin(), subtrees[j].end(), std::inserter(intersect,intersect.begin()));
 
             // two subtree nodes are connected if their vertex sets intersect
-            if (intersect.size() != 0) {
+            if (!intersect.empty()) {
                 edges.emplace_back(i,j);
                 ++deg[i]; ++deg[j];
             }
@@ -109,25 +109,9 @@ inline std::pair<graph, std::pair<int, std::vector<int>>> chordal_gen(const int 
     // build the graph
     graph gr =  graph_from_edges(n, edges, deg);
 
-    // compute a peo
-    std::vector<int> peo = peo_from_mcs(gr);
-    error_if(!is_peo(gr, peo), "computed order is not a peo");
+    const std::vector<int> peo = peo_from_mcs(gr);
+    std::optional<int> omega = compute_omega(gr, peo);
+    error_if(!omega, "generated graph is not chordal");
 
-    std::vector<int> peo_pos(n);
-    for (int i = 0; i < n; i++) {
-        peo_pos[peo[i]] = i;
-    }
-
-    // calculate ω
-    int max = -1;
-    for (const int u : peo) {
-        int omega = 0;
-        for (const int v : gr.neighbors_of(u)) {
-            if (peo_pos[v] > peo_pos[u]) omega++;
-        }
-        omega++;
-        if (omega > max) max = omega;
-    }
-
-    return {gr, {max, peo}};
+    return {gr, {*omega, peo}};
 }

@@ -131,3 +131,26 @@ inline bool is_peo(const graph& gr, const std::vector<int>& order) {
     }
     return true;
 }
+
+inline std::optional<int> compute_omega(const graph& gr, const std::vector<int>& peo) {
+    if (!is_peo(gr, peo)) return std::nullopt;
+
+    std::vector<int> peo_pos(gr.n);
+    for (int i = 0; i < gr.n; i++) {
+        peo_pos[peo[i]] = i;
+    }
+
+    // calculate ω
+    int max = 0;
+    for (const int u : peo) {
+        int omega = 0;
+        for (const int v : gr.neighbors_of(u)) {
+            if (peo_pos[v] > peo_pos[u]) omega++;
+        }
+        omega++;
+        if (omega > max) max = omega;
+    }
+
+    return max;
+}
+

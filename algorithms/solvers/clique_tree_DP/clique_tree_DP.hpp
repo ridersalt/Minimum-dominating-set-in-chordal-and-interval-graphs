@@ -82,6 +82,8 @@ inline solution clique_tree_DP(const graph& gr, Recovery recover_sol, const int 
     // build the clique tree
     const CliqueTree tree = build_clique_tree(gr, peo);
 
+    result.omega = tree.width + 1;
+
     // check for max size, as at high width, int would overflow and memory would run out
     if (tree.width + 1 > max_bag_size) {
         result.status = Status::oom;
