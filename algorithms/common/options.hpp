@@ -18,4 +18,5 @@ struct Options {
     bool recover = true;
     bool verbose = false;
     bool print_solution = false;
+    std::string trace_path;
 };

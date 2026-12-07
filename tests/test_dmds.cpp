@@ -14,6 +14,15 @@
 // 4. Reproducibility: same seed and iteration limit give the same set.
 // 5. Stop criteria: the iteration limit is respected exactly; a time limit alone stops
 //    the run close to the limit.
+// 6. Improvement log (result.improvements, every run above): first entry "start" at
+//    iteration 0, time 0, with the size of the greedy start (greedy with reductions);
+//    last entry "end" with |D| and info["iterations"]; everything between is an
+//    "improvement" with a strictly smaller size than the entry before and iteration
+//    >= 1 (it happens inside a pass); the end size
+//    equals the last logged size (no improvement missed); iterations and times never
+//    decrease. Added 2026-12-07: same seed gives the same log (event, iteration, size);
+//    the iteration limit puts "end" at the limit; with a time limit "end" is at or
+//    after the limit and not after the run returned.
 // The test target is built with _GLIBCXX_ASSERTIONS, so out-of-range vector accesses
 // abort instead of passing silently. Exit code 0 if all checks pass, 1 otherwise.
 
@@ -130,15 +139,52 @@ std::optional<solution> run(const graph& g, const StopCriterion& stop, std::uint
     }
 }
 
+void check_log(const graph& g, const solution& s, const std::string& name); // below
+
 // Checks shared by all runs.
 void check_common(const graph& g, const solution& s, const std::string& name) {
     const std::string problem = validate(g, s.ds);
     report(problem.empty(), name + " (dominating set)", problem);
     report(s.status == Status::set_solved, name + " (status)", "status is " + to_string(s.status));
-    report(s.solver == Solver::simplified_dmds, name + " (solver is Solver::simplified_dmds)");
+    report(s.solver == Solver::dmds, name + " (solver is Solver::dmds)");
     report(!s.optimal, name + " (heuristic never claims optimality)");
     for (const char* key : {"iterations", "seed", "alpha", "bms_t"})
         report(s.info.count(key) == 1, name + " (info[\"" + key + "\"] set)");
+    check_log(g, s, name);
+}
+
+// Improvement log invariants ([6] above).
+void check_log(const graph& g, const solution& s, const std::string& name) {
+    const std::vector<Improvement>& log = s.improvements;
+    report(log.size() >= 2, name + " (log has start and end)", std::to_string(log.size()) + " entries");
+    if (log.size() < 2) return;
+    const Improvement& first = log.front();
+    const Improvement& last = log.back();
+    const int start_size = static_cast<int>(greedy(g, true).ds.size());
+    report(first.type == "start" && first.iteration == 0 && first.time == 0.0, name + " (log: start entry at 0)",
+           first.type + " " + std::to_string(first.iteration) + " " + std::to_string(first.time));
+    report(first.size == start_size, name + " (log: start size = greedy start)",
+           std::to_string(first.size) + " vs " + std::to_string(start_size));
+    report(last.type == "end", name + " (log: last entry is end)", last.type);
+    report(last.size == static_cast<int>(s.ds.size()), name + " (log: end size = |D|)",
+           std::to_string(last.size) + " vs " + std::to_string(s.ds.size()));
+    if (const auto it = s.info.find("iterations"); it != s.info.end())
+        report(std::to_string(last.iteration) == it->second, name + " (log: end iteration = info iterations)",
+               std::to_string(last.iteration) + " vs " + it->second);
+    bool types_ok = true, sizes_ok = true, order_ok = true, improvement_in_pass = true;
+    for (std::size_t i = 1; i + 1 < log.size(); ++i) {
+        if (log[i].type != "improvement") types_ok = false;
+        if (log[i].size >= log[i - 1].size) sizes_ok = false;
+        if (log[i].iteration < 1) improvement_in_pass = false;
+    }
+    for (std::size_t i = 1; i < log.size(); ++i)
+        if (log[i].iteration < log[i - 1].iteration || log[i].time < log[i - 1].time) order_ok = false;
+    report(types_ok, name + " (log: only improvements between start and end)");
+    report(sizes_ok, name + " (log: every improvement strictly smaller)");
+    report(improvement_in_pass, name + " (log: improvements have iteration >= 1)");
+    report(last.size == log[log.size() - 2].size, name + " (log: end size = last logged size)",
+           std::to_string(last.size) + " vs " + std::to_string(log[log.size() - 2].size));
+    report(order_ok, name + " (log: iterations and times never decrease)");
 }
 
 void check_size(const graph& g, const solution& s, int opt, const std::string& name) {
@@ -229,7 +275,16 @@ int main() {
         const graph g = from_intervals(intervals);
         const auto a = run(g, iterations(5000), 42, "same seed run A");
         const auto b = run(g, iterations(5000), 42, "same seed run B");
-        if (a && b) report(a->ds == b->ds, "same seed and iteration limit give the same set");
+        if (a && b) {
+            report(a->ds == b->ds, "same seed and iteration limit give the same set");
+            bool same_log = a->improvements.size() == b->improvements.size();
+            for (std::size_t i = 0; same_log && i < a->improvements.size(); ++i) {
+                const Improvement& x = a->improvements[i];
+                const Improvement& y = b->improvements[i];
+                same_log = x.type == y.type && x.iteration == y.iteration && x.size == y.size;
+            }
+            report(same_log, "same seed gives the same improvement log (event, iteration, size)");
+        }
     }
 
     // --- 5. Stop criteria ---------------------------------------------------------------
@@ -242,6 +297,9 @@ int main() {
         if (const auto s = run(g, iterations(1234), 7, "iteration limit")) {
             report(s->info.at("iterations") == "1234", "iteration limit is respected",
                    "iterations = " + s->info.at("iterations"));
+            check_log(g, *s, "iteration limit");
+            report(!s->improvements.empty() && s->improvements.back().iteration == 1234,
+                   "iteration limit: log ends at iteration 1234");
         }
 
         StopCriterion time_only;
@@ -253,6 +311,11 @@ int main() {
             check_common(g, *s, "time limit only");
             report(seconds >= 0.2 && seconds < 1.0, "time limit only stops near the limit",
                    "took " + std::to_string(seconds) + " s for a 0.2 s limit");
+            if (!s->improvements.empty()) {
+                const double end_time = s->improvements.back().time;
+                report(end_time >= 0.2 && end_time <= seconds, "time limit only: log ends at or after the limit",
+                       "end time " + std::to_string(end_time) + ", run took " + std::to_string(seconds));
+            }
         }
     }
 

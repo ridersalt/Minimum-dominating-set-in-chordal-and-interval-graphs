@@ -60,9 +60,11 @@ static Options parse_args(const int argc, char** argv) {
         else if (arg == "--no-recover")  opt.recover       = false;
         else if (arg == "--verbose")     opt.verbose       = true;
         else if (arg == "--print-solution") opt.print_solution = true;
+        else if (arg == "--trace")       opt.trace_path    = value();
         else error_if(true, "unknown option: " + arg);
     }
     error_if(!opt.solution_path.empty() && opt.print_solution == true,"--print-solution and --solution are incompatible option");
+    error_if(!opt.trace_path.empty() && opt.solver != Solver::dmds,"--trace only available for dmds");
     return opt;
 }
 
@@ -90,7 +92,7 @@ static solution call_solver(const Options& opt, const graph& gr, const std::vect
             break;
         }
 
-        case Solver::simplified_dmds: {
+        case Solver::dmds: {
             StopCriterion stop_criterion;
             stop_criterion.time_limit_s = opt.time_limit_s;
             stop_criterion.max_iterations = opt.max_iterations;
@@ -128,7 +130,7 @@ static std::string solver_params(const Options& opt, const solution& result) {
 
         case Solver::interval_sweep: return "order=right_endpoint";
 
-        case Solver::simplified_dmds: {
+        case Solver::dmds: {
             std::string params;
             if (opt.time_limit_s) params = "time_limit=" + std::to_string(opt.time_limit_s.value());
             else params = "iteration_limit=" + std::to_string(opt.max_iterations.value());
@@ -192,6 +194,18 @@ static void print_error_row(std::ostream& out, const std::string& instance, cons
     out << repetition << ",,,,not checked,," << GIT_COMMIT << "\n";
 }
 
+static void create_improvement_log(const std::string& path, const solution& result) {
+    // open file
+    std::ofstream file(path);
+    error_if(!file, "cannot open log file: " + path);
+    file << "event,iteration,time_s,size\n";
+    for (const Improvement& entry : result.improvements) {
+        file << entry.type << "," << entry.iteration << ",";
+        file << std::format("{}", entry.time) << "," << entry.size << "\n";
+    }
+    error_if(!file, "error while writing log file: " + path);
+}
+
 int main(const int argc, char** argv) {
     Options opt;
     try {
@@ -245,6 +259,8 @@ int main(const int argc, char** argv) {
             // write to cout
             write_solution(std::cout, gr, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
         }
+
+        if (!opt.trace_path.empty()) create_improvement_log(opt.trace_path, result);
 
         if (!opt.print_solution) {
             // print row for the csv

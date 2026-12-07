@@ -32,14 +32,14 @@ inline std::string to_string(const Status s) {
     return "error";
 }
 
-enum class Solver { greedy, greedy_reduced, peo_greedy, interval_sweep, simplified_dmds, tree_dp, ilp, error};
+enum class Solver { greedy, greedy_reduced, peo_greedy, interval_sweep, dmds, tree_dp, ilp, error};
 
 inline Solver solver_from_name(const std::string& name) {
     if (name == "greedy")         return Solver::greedy;
     if (name == "greedy_reduced") return Solver::greedy_reduced;
     if (name == "peo_greedy")     return Solver::peo_greedy;
     if (name == "sweep")          return Solver::interval_sweep;
-    if (name == "dmds")           return Solver::simplified_dmds;
+    if (name == "dmds")           return Solver::dmds;
     if (name == "tree_dp")        return Solver::tree_dp;
     if (name == "ilp")            return Solver::ilp;
 
@@ -51,7 +51,7 @@ inline std::string to_string(const Solver& solver) {
     if (solver == Solver::greedy_reduced)  return "greedy_reduced";
     if (solver == Solver::peo_greedy)      return "peo_greedy";
     if (solver == Solver::interval_sweep)  return "sweep";
-    if (solver == Solver::simplified_dmds) return "dmds";
+    if (solver == Solver::dmds) return "dmds";
     if (solver == Solver::tree_dp)         return "tree_dp";
     if (solver == Solver::ilp)             return "ilp";
 

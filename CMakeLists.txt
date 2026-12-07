@@ -162,6 +162,15 @@ target_compile_definitions(test_generate PRIVATE _GLIBCXX_ASSERTIONS
 add_dependencies(test_generate generate)
 add_test(NAME test_generate COMMAND test_generate)
 
+# --- Improvement log tests: runs solve --trace and reads the trace file back
+add_executable(test_trace tests/test_trace.cpp)
+target_link_libraries(test_trace PRIVATE mds_core)
+target_compile_definitions(test_trace PRIVATE _GLIBCXX_ASSERTIONS
+        SOLVE_EXE="$<TARGET_FILE:solve>"
+        OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/test_trace_out")
+add_dependencies(test_trace solve)
+add_test(NAME test_trace COMMAND test_trace)
+
 # --- Reference cases [C4]: every solver on instances/reference/ against the stored optimum
 add_executable(test_reference tests/test_reference.cpp)
 target_link_libraries(test_reference PRIVATE mds_core mds_ilp)

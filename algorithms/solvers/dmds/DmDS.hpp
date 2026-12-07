@@ -13,6 +13,7 @@
 
 inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_t seed = 1, double alpha = 0.5, int bms_t = 50) {
     solution result;
+    std::vector<Improvement> improvements;
 
     error_if(!stop_criterion.max_iterations && !stop_criterion.time_limit_s, "dmds: no stop criterion");
 
@@ -200,6 +201,10 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
         return d.count();
     };
 
+    // improvement log
+    Improvement base("start", 0, 0.0, static_cast<int>(ds.size()));
+    improvements.push_back(base);
+
     bool loop = true;
     while (loop) {
         // 2 if (2-1) swap, 3 if (3-2) swap
@@ -215,7 +220,14 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
             }
 
             // save the new solution if it is smaller
-            if (d_set.size() < static_cast<int>(ds.size())) ds = d_set.get_items();
+            if (d_set.size() < static_cast<int>(ds.size())) {
+                ds = d_set.get_items();
+
+                // improvement log
+                const int new_size = static_cast<int>(ds.size());
+                Improvement new_improvement("improvement",iter+1, elapsed(), new_size);
+                improvements.push_back(new_improvement);
+            }
 
             // catch for n = 0
             if (ds.empty()) break;
@@ -292,11 +304,18 @@ inline solution dmds(const graph& gr, StopCriterion stop_criterion, std::uint64_
         if (stop_criterion.time_limit_s && elapsed() >= *stop_criterion.time_limit_s) break;
     }
 
+    // improvement log
+    const int end_size = static_cast<int>(ds.size());
+    Improvement end("end", iter, elapsed(), end_size);
+    improvements.push_back(end);
+
+    result.improvements = std::move(improvements);
+
     // save the set
     result.ds = ds;
 
     // add info
-    result.solver = Solver::simplified_dmds;
+    result.solver = Solver::dmds;
     result.status = Status::set_solved;
     result.info["iterations"] = std::to_string(iter);
     result.info["seed"] = std::to_string(seed);
