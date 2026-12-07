@@ -114,6 +114,8 @@ inline std::pair<graph,std::vector<int>> chordal_gen(const int n, const int k, c
     error_if(!omega, "generated graph is not chordal");
     gr.file_omega = omega;
     gr.file_class = "chordal";
+    gr.k = k;
+    gr.gen_seed = seed;
 
     return {gr, peo};
 }

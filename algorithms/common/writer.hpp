@@ -31,9 +31,10 @@ inline void write_gr(std::ostream& out, const int n,
         if (meta.contains("n")) out << "c n " << meta.at("n") << "\n";
         if (meta.contains("k")) out << "c k " << meta.at("k") << "\n";
         if (meta.contains("r")) out << "c r " << meta.at("r") << "\n";
+        if (meta.contains("peo")) out << "c peo " << meta.at("peo") << "\n";
 
         // set to avoid repetition
-        static const std::set<std::string> written = {"git_commit", "source", "class", "omega", "seed", "n", "k", "r"};
+        static const std::set<std::string> written = {"git_commit", "source", "class", "omega", "seed", "n", "k", "r", "peo"};
         // print out any other meta data
         for (const auto& [key, value] : meta) {
             if (!written.contains(key)) out << "c " << key << " " << value << "\n";

@@ -159,12 +159,13 @@ const Options& opt, const std::chrono::duration<double> duration, const double m
         out << gr.file_source.value();
         if (gr.k) out << ";n=" << gr.n << ";k=" << gr.k.value();
         if (gr.r) out << ";n=" << gr.n << ";r=" << gr.r.value();
+        if (gr.gen_seed) out << ";seed=" << gr.gen_seed.value();
     }
     out << ",";
     out << gr.n << ","; // vertex count
     out << gr.m << ","; // edge count
     if (result.omega) out << result.omega.value(); out << ","; // omega
-    out << opt.seed << ","; // seed
+    out << opt.seed << ","; // solver seed
     out << to_string(result.solver) << ","; // solver
     out << to_string(result.status) << ","; // status
     out << solver_params(opt, result) + ","; // solver_params

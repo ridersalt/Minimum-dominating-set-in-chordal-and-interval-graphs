@@ -33,6 +33,8 @@ inline std::pair<graph, std::vector<Interval>> interval_gen(const int n, const d
     error_if(!omega, "bug: generated graph is not interval (it fail chordality check)");
     gr.file_omega = omega;
     gr.file_class = "interval";
+    gr.r = r;
+    gr.gen_seed = seed;
 
     return {gr, intervals};
 }

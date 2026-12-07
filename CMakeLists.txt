@@ -122,6 +122,10 @@ add_test(NAME test_dp_full COMMAND test_dp_full)
 add_executable(solve apps/solve.cpp apps/memory/memory.cpp)
 target_link_libraries(solve PRIVATE mds_core mds_ilp psapi)
 
+# --- Instance generator ------------------------------------------------------
+add_executable(generate apps/generate.cpp)
+target_link_libraries(generate PRIVATE mds_core)
+
 # git commit of the source the driver was built from
 find_package(Git QUIET)
 execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
@@ -134,6 +138,7 @@ if(GIT_DIRTY)
   set(GIT_COMMIT "${GIT_COMMIT}-dirty")
 endif()
 target_compile_definitions(solve PRIVATE GIT_COMMIT="${GIT_COMMIT}")
+target_compile_definitions(generate PRIVATE GIT_COMMIT="${GIT_COMMIT}")
 
 # --- Checker tests ([C2]): the checker is separate from algorithms/, so this target
 # does not link mds_core; it only sees the checker folder.
@@ -147,6 +152,15 @@ add_executable(test_generators tests/test_generators.cpp)
 target_link_libraries(test_generators PRIVATE mds_core)
 target_compile_definitions(test_generators PRIVATE _GLIBCXX_ASSERTIONS)
 add_test(NAME test_generators COMMAND test_generators)
+
+# --- Generator program tests: runs the generate executable and reads its files back
+add_executable(test_generate tests/test_generate.cpp)
+target_link_libraries(test_generate PRIVATE mds_core)
+target_compile_definitions(test_generate PRIVATE _GLIBCXX_ASSERTIONS
+        GENERATE_EXE="$<TARGET_FILE:generate>"
+        OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/test_generate_out")
+add_dependencies(test_generate generate)
+add_test(NAME test_generate COMMAND test_generate)
 
 # --- Reference cases [C4]: every solver on instances/reference/ against the stored optimum
 add_executable(test_reference tests/test_reference.cpp)

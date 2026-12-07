@@ -115,6 +115,13 @@ inline std::pair<graph, std::vector<Interval>> parse_gr(std::istream& in, bool i
                     error_if(meta_d < 0.0 || meta_d > 1.0, "erroneous r value, line " + std::to_string(lineN));
                     error_if(!(entry >> std::ws).eof(),"r format wrong, line " + std::to_string(lineN));
                 }
+                else if (meta_type == "seed") {
+                    std::uint64_t seed;
+                    error_if(!(entry >> seed), "error while reading seed, line " + std::to_string(lineN));
+                    error_if(graph.gen_seed.has_value(), "duplicate seed, line " + std::to_string(lineN));
+                    graph.gen_seed = seed;
+                    error_if(!(entry >> std::ws).eof(),"seed format wrong, line " + std::to_string(lineN));
+                }
             }
             continue;
         }
