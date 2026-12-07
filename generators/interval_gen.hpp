@@ -28,6 +28,11 @@ inline std::pair<graph, std::vector<Interval>> interval_gen(const int n, const d
 
     // create the graph
     graph gr = graph_from_interval(n, intervals);
+    const std::vector<int> peo = peo_from_mcs(gr);
+    std::optional<int> omega = compute_omega(gr, peo);
+    error_if(!omega, "bug: generated graph is not interval (it fail chordality check)");
+    gr.file_omega = omega;
+    gr.file_class = "interval";
 
     return {gr, intervals};
 }

@@ -14,14 +14,16 @@
 // 3. chordal_gen equals the intersection graph of the subtrees built from the same
 //    seed (host tree, then subtrees, as in chordal_gen).
 // 4. Small graphs (n <= 16): graph simple and symmetric, returned order is a
-//    permutation and a PEO (naive check), omega equals the brute-force largest
-//    clique, same seed gives the same graph.
-// 5. Larger graphs (n up to 1500): returned order is a PEO, omega equals the
-//    largest "vertex + later neighbours" set of that order.
+//    permutation and a PEO (naive check), class recorded as chordal, recorded
+//    omega (graph.file_omega) equals the brute-force largest clique, same seed
+//    gives the same graph.
+// 5. Larger graphs (n up to 1500): returned order is a PEO, recorded omega equals
+//    the largest "vertex + later neighbours" set of that order.
 // interval:
 // 6. Every interval lies in [0, 1e8] with l <= r and length at most 2r (scaled),
 //    lengths vary (not unit intervals), the edges equal a pairwise overlap check,
-//    same seed gives the same intervals; r = 0 gives points.
+//    class recorded as interval, recorded omega equals brute force (n <= 16) or the
+//    right-endpoint PEO, same seed gives the same intervals; r = 0 gives points.
 // Exit code 0 if all checks pass, 1 otherwise.
 
 #include "../generators/chordal_gen.hpp"
@@ -257,7 +259,10 @@ int main() {
         const auto result = run_chordal(n, k, 1000 + t, name);
         if (!result) continue;
         const graph& g = result->first;
-        const auto& [omega, peo] = result->second;
+        const std::vector<int>& peo = result->second;
+        report(g.file_class == std::optional<std::string>("chordal"), name + " (class recorded as chordal)");
+        report(g.file_omega.has_value(), name + " (omega recorded)");
+        const int omega = g.file_omega.value_or(-1);
         const std::string simple = simple_graph_problem(g);
         report(simple.empty(), name + " (simple graph)", simple);
         const std::string peo_bad = peo_problem(g, peo);
@@ -265,7 +270,7 @@ int main() {
         const int expected = brute_force_omega(g);
         report(omega == expected, name + " (omega)", "returned " + std::to_string(omega) + ", brute force " + std::to_string(expected));
         if (const auto again = run_chordal(n, k, 1000 + t, name + " (second run)"))
-            report(again->first.offsets == g.offsets && again->first.neighbors == g.neighbors && again->second.second == peo,
+            report(again->first.offsets == g.offsets && again->first.neighbors == g.neighbors && again->second == peo,
                    name + " (same seed, same output)");
     }
 
@@ -275,13 +280,13 @@ int main() {
         const auto result = run_chordal(n, k, n + k, name);
         if (!result) continue;
         const graph& g = result->first;
-        const auto& info = result->second;
+        const std::vector<int>& peo = result->second;
         const std::string simple = simple_graph_problem(g);
         report(simple.empty(), name + " (simple graph)", simple);
-        const std::string peo_bad = peo_problem(g, info.second);
+        const std::string peo_bad = peo_problem(g, peo);
         report(peo_bad.empty(), name + " (returned order is a PEO)", peo_bad);
         if (peo_bad.empty())
-            report(info.first == omega_from_peo(g, info.second), name + " (omega matches the PEO)");
+            report(g.file_omega == omega_from_peo(g, peo), name + " (recorded omega matches the PEO)");
     }
 
     // --- 6. Interval generator -------------------------------------------------------------------
@@ -311,6 +316,12 @@ int main() {
                 if (overlap != adjacent(g, u, v)) edges_ok = false;
             }
         report(edges_ok, name + " (edges equal pairwise overlap)");
+        report(g.file_class == std::optional<std::string>("interval"), name + " (class recorded as interval)");
+        if (n <= 16)
+            report(g.file_omega == brute_force_omega(g), name + " (recorded omega equals brute force)");
+        else
+            report(g.file_omega == omega_from_peo(g, right_endpoint_order(intervals)),
+                   name + " (recorded omega matches the right-endpoint PEO)");
 
         const auto [g2, intervals2] = interval_gen(n, r, t);
         bool same = intervals2.size() == intervals.size();

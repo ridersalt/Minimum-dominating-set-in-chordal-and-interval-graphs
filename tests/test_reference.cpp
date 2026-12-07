@@ -4,25 +4,25 @@
 // AI-generated: created with Claude Code (Claude Opus 5.5) on 2026-12-06.
 // See AI_tests.md ([G4]).
 //
-// Expected values are read from the comment lines of each file:
+// Expected values come from the parser (graph.file_gamma, file_omega, file_class),
+// i.e. the same code the driver uses, reading these comment lines:
 //   c gamma <k>         optimum (required)
 //   c omega <k>         clique number (chordal instances)
-//   c class <name>      "chordal", "interval" or "not chordal"; files without a
+//   c class <name>      "chordal", "interval" or "non-chordal"; files without a
 //                       class line (House of Graphs) are treated as chordal
-//   c interval v l r    interval model (interval instances)
-// All reading happens in read_expected(); when the files move to "c meta key=value",
-// only that function changes.
+//   c interval v l r    interval model (read for class interval)
 //
 // Checks per instance (every returned set also goes through the independent
 // checker in checker/, [C2]):
 //  - class: chordal files have a PEO (MCS order passes is_peo) and the stored omega
-//    equals compute_omega; "not chordal" files have none.
+//    equals compute_omega; "non-chordal" files have none; interval files carry a
+//    complete interval model.
 //  - ilp: set_solved, optimal, |D| = gamma.
 //  - clique-tree DP: chordal with omega <= 14: set_solved with |D| = optimum = gamma,
 //    and optimum_only gives the same optimum; omega > 14: oom without a set;
-//    not chordal: error without a set.
+//    non-chordal: error without a set.
 //  - PEO greedy: chordal: valid set, |D| >= gamma, |D| = gamma if marked optimal,
-//    lower bound <= gamma; not chordal: refused (exception or status error), no set.
+//    lower bound <= gamma; non-chordal: refused (exception or status error), no set.
 //  - sweep: interval: set_solved, optimal, |D| = gamma; other files: reading them
 //    with the interval flag fails (that is how the driver reports "no model").
 //  - greedy, greedy with reductions, DmDS (2000 iterations, seed 1): valid set,
@@ -69,41 +69,6 @@ void report(bool ok, const std::string& name, const std::string& detail = "") {
     }
 }
 
-struct Expected {
-    std::optional<int> gamma;
-    std::optional<int> omega;
-    std::string cls = "chordal";  // chordal / interval / not chordal
-    bool has_intervals = false;
-};
-
-// Reads the expected values from the comment lines (see the header comment).
-Expected read_expected(const fs::path& path) {
-    Expected e;
-    std::ifstream in(path);
-    std::string line;
-    while (std::getline(in, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        std::istringstream words(line);
-        std::string c, key;
-        if (!(words >> c >> key) || c != "c") continue;
-        if (key == "gamma") {
-            int v;
-            if (words >> v) e.gamma = v;
-        } else if (key == "omega") {
-            int v;
-            if (words >> v) e.omega = v;
-        } else if (key == "class") {
-            std::string rest, w;
-            while (words >> w) rest += (rest.empty() ? "" : " ") + w;
-            e.cls = rest;
-        } else if (key == "interval") {
-            int v;
-            if (words >> v) e.has_intervals = true;  // "c interval v l r", not a free comment
-        }
-    }
-    return e;
-}
-
 std::string checker_problem(const fs::path& path, const std::vector<int>& ds) {
     std::ifstream in(path);
     const auto [ok, log] = check_dominance(in, ds);
@@ -140,24 +105,34 @@ std::optional<solution> run(const std::function<solution()>& f, const std::strin
 
 void check_instance(const fs::path& path) {
     const std::string file = fs::relative(path, REFERENCE_DIR).generic_string();
-    const Expected e = read_expected(path);
-    if (!e.gamma) {
-        report(false, file, "no 'c gamma' line");
-        return;
-    }
-    const int gamma = *e.gamma;
-    const bool interval = e.cls == "interval";
-    const bool chordal = e.cls == "chordal" || interval;
-    report(chordal || e.cls == "not chordal", file + " (known class)", "class '" + e.cls + "'");
-    report(interval == e.has_intervals, file + " (interval class iff interval model)");
 
     graph g;
     std::vector<Interval> intervals;
     try {
-        std::tie(g, intervals) = parse_gr_file(path, e.has_intervals);
+        g = parse_gr_file(path).first;
     } catch (const std::exception& ex) {
         report(false, file + " (parse)", ex.what());
         return;
+    }
+    if (!g.file_gamma) {
+        report(false, file, "no 'c gamma' line");
+        return;
+    }
+    const int gamma = *g.file_gamma;
+    const std::string cls = g.file_class.value_or("chordal");
+    const bool interval = cls == "interval";
+    const bool chordal = cls == "chordal" || interval;
+    report(chordal || cls == "non-chordal", file + " (known class)", "class '" + cls + "'");
+
+    // an interval file must carry a complete model (the parser checks every vertex)
+    if (interval) {
+        try {
+            intervals = parse_gr_file(path, true).second;
+            report(static_cast<int>(intervals.size()) == g.n, file + " (interval model complete)");
+        } catch (const std::exception& ex) {
+            report(false, file + " (interval model)", ex.what());
+            return;
+        }
     }
 
     // --- class membership --------------------------------------------------------------
@@ -165,10 +140,10 @@ void check_instance(const fs::path& path) {
     report(is_peo(g, peo) == chordal, file + (chordal ? " (has a PEO)" : " (has no PEO)"));
     const std::optional<int> omega = compute_omega(g, peo);
     if (chordal) {
-        report(e.omega.has_value(), file + " (omega stored)");
-        if (e.omega)
-            report(omega == e.omega, file + " (stored omega = computed omega)",
-                   "stored " + std::to_string(*e.omega) + ", computed " + (omega ? std::to_string(*omega) : "none"));
+        report(g.file_omega.has_value(), file + " (omega stored)");
+        if (g.file_omega)
+            report(omega == g.file_omega, file + " (stored omega = computed omega)",
+                   "stored " + std::to_string(*g.file_omega) + ", computed " + (omega ? std::to_string(*omega) : "none"));
     }
 
     // --- ilp ---------------------------------------------------------------------------

@@ -79,7 +79,7 @@ inline std::vector<std::vector<int>> GrowingSubtree(const graph& host_tree, cons
     return subtrees;
 }
 
-inline std::pair<graph, std::pair<int, std::vector<int>>> chordal_gen(const int n, const int k, const std::uint64_t seed = 1) {
+inline std::pair<graph,std::vector<int>> chordal_gen(const int n, const int k, const std::uint64_t seed = 1) {
     std::mt19937_64 rng(seed);
 
     const graph host_tree = generateTree(n, rng);
@@ -112,6 +112,8 @@ inline std::pair<graph, std::pair<int, std::vector<int>>> chordal_gen(const int 
     const std::vector<int> peo = peo_from_mcs(gr);
     std::optional<int> omega = compute_omega(gr, peo);
     error_if(!omega, "generated graph is not chordal");
+    gr.file_omega = omega;
+    gr.file_class = "chordal";
 
-    return {gr, {*omega, peo}};
+    return {gr, peo};
 }

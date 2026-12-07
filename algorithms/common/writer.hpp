@@ -3,6 +3,7 @@
 #include <iosfwd>
 #include <iostream>
 #include <map>
+#include <set>
 #include <vector>
 
 #include "utils.hpp"
@@ -11,10 +12,8 @@
 
 inline void write_gr(std::ostream& out, const int n,
               std::vector<std::pair<int,int>> edges,
-              const std::map<std::string, std::string>& meta,       // -> "c meta k=v ..."
-              const std::vector<Interval>* intervals = nullptr) {   // -> "c interval v l r"
-    // converting metadata to comments to be done later: TODO
-
+              const std::map<std::string, std::string>& meta,
+              const std::vector<Interval>* intervals = nullptr) {
     error_if((intervals != nullptr) && (static_cast<int>(intervals->size()) != n),"mismatch between the number of vertices and intervals");
 
     // order edges
@@ -22,6 +21,24 @@ inline void write_gr(std::ostream& out, const int n,
         if (u > v) std::swap(u, v);
     }
     std::ranges::sort(edges);
+
+    if (!meta.empty()) {
+        if (meta.contains("git_commit")) out << "c git_commit " << meta.at("git_commit") << "\n";
+        if (meta.contains("source")) out << "c source " << meta.at("source") << "\n";
+        if (meta.contains("class")) out << "c class " << meta.at("class") << "\n";
+        if (meta.contains("omega")) out << "c omega " << meta.at("omega") << "\n";
+        if (meta.contains("seed")) out << "c seed " << meta.at("seed") << "\n";
+        if (meta.contains("n")) out << "c n " << meta.at("n") << "\n";
+        if (meta.contains("k")) out << "c k " << meta.at("k") << "\n";
+        if (meta.contains("r")) out << "c r " << meta.at("r") << "\n";
+
+        // set to avoid repetition
+        static const std::set<std::string> written = {"git_commit", "source", "class", "omega", "seed", "n", "k", "r"};
+        // print out any other meta data
+        for (const auto& [key, value] : meta) {
+            if (!written.contains(key)) out << "c " << key << " " << value << "\n";
+        }
+    }
 
     // header
     out << "p ds " << n << " " << edges.size() << "\n";
@@ -48,12 +65,18 @@ inline void write_interval_gr(std::ostream& out,
     write_gr(out, static_cast<int>(intervals.size()), edges, meta, &intervals);
 }
 
-inline void write_solution(std::ostream& out, const solution& result, const std::string& checker_result,
+inline void write_solution(std::ostream& out, const graph& gr, const solution& result, const std::string& checker_result,
     const std::vector<std::string>& log, const std::chrono::duration<double> duration,
     const double memory, const Options& opt, const std::string& git_commit) {
     if (opt.verbose) {
         // print the solver and status
         out << "c built from commit: " << git_commit << "\n";
+        if (gr.file_source) {
+            out << "c source " << gr.file_source.value() << "\n";
+            if (gr.k) out << ";n=" << gr.n << ";k=" << gr.k.value();
+            if (gr.r) out << ";n=" << gr.n << ";r=" << gr.r.value();
+            out << "\n";
+        }
         out << "c solver: " << to_string(result.solver) << "\n";
         out << "c status: " << to_string(result.status) << "\n";
         out << "c optimal: " << (result.optimal ? "true" : "false") << "\n";

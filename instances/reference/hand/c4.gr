@@ -1,6 +1,6 @@
 c source hand
 c gamma 2
-c class not chordal
+c class non-chordal
 p ds 4 4
 1 2
 2 3

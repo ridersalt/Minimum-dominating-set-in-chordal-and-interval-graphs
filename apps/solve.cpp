@@ -153,7 +153,14 @@ static std::string solver_params(const Options& opt, const solution& result) {
 static void print_row(std::ostream& out, const graph& gr, const solution& result, const std::string& checker_result,
 const Options& opt, const std::chrono::duration<double> duration, const double memory, const std::string& git_commit) {
     out << std::filesystem::path(opt.instance).filename().string() << ","; // file
-    out << ",";         // graph class
+    if (gr.file_class) out << gr.file_class.value(); // graph class
+    out << ",";
+    if (gr.file_source) { // graph source
+        out << gr.file_source.value();
+        if (gr.k) out << ";n=" << gr.n << ";k=" << gr.k.value();
+        if (gr.r) out << ";n=" << gr.n << ";r=" << gr.r.value();
+    }
+    out << ",";
     out << gr.n << ","; // vertex count
     out << gr.m << ","; // edge count
     if (result.omega) out << result.omega.value(); out << ","; // omega
@@ -180,7 +187,7 @@ const Options& opt, const std::chrono::duration<double> duration, const double m
 static void print_error_row(std::ostream& out, const std::string& instance, const std::string& solver,
                             const std::uint64_t seed, const int repetition) {
     out << std::filesystem::path(instance).filename().string();
-    out << ",,,,," << seed << "," << solver << ",error,,";
+    out << ",,,,,," << seed << "," << solver << ",error,,";
     out << repetition << ",,,,not checked,," << GIT_COMMIT << "\n";
 }
 
@@ -223,6 +230,7 @@ int main(const int argc, char** argv) {
 
         // compute omega
         if (!result.omega) result.omega = compute_omega(gr, peo_from_mcs(gr));
+        if (gr.file_omega) error_if(result.omega != gr.file_omega,"mismatch between stored and computed omega");
 
         // write the solution
         if (!opt.solution_path.empty()) { // path given
@@ -230,11 +238,11 @@ int main(const int argc, char** argv) {
             std::ofstream file(opt.solution_path);
             error_if(!file, "cannot open solution file: " + opt.solution_path);
             // write to it
-            write_solution(file, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
+            write_solution(file, gr, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
             error_if(!file, "error while writing solution file: " + opt.solution_path);
         } else if (opt.print_solution) {
             // write to cout
-            write_solution(std::cout, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
+            write_solution(std::cout, gr, result, checker_result, log, duration, memory, opt, GIT_COMMIT);
         }
 
         if (!opt.print_solution) {
