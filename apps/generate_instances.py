@@ -20,8 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 generate_exe = ROOT / "cmake-build-release-mingw" / "generate.exe"
 out_dir = ROOT / "instances" / "tuning"
 out_dir_l = out_dir / "large"
-out_dir_s = out_dir / "small"
 out_dir_l.mkdir(parents=True, exist_ok=True)
+out_dir_s = out_dir / "small"
+out_dir_s.mkdir(parents=True, exist_ok=True)
 
 # CSV
 HEADER = ["name", "class", "generator", "n", "m", "param", "seed", "omega", "git_commit"]
