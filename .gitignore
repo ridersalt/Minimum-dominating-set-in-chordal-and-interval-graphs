@@ -73,3 +73,6 @@ Testing/
 *.ipr
 *.iws
 out/
+
+# large instances
+instances/*/large
