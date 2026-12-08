@@ -1,0 +1,20 @@
+c git_commit 9cc4990
+c source interval_gen
+c class interval
+c omega 2
+c seed 14
+c n 10
+c r 0.05
+p ds 10 2
+3 5
+7 8
+c interval 1 66829072 67590595
+c interval 2 1833522 6488712
+c interval 3 44959323 53752346
+c interval 4 82680432 84178585
+c interval 5 52758567 57554902
+c interval 6 71054275 77120925
+c interval 7 33812274 37953826
+c interval 8 31044507 35911733
+c interval 9 57802141 65689861
+c interval 10 78760611 81220917

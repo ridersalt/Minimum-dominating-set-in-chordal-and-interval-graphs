@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 generate_exe = ROOT / "cmake-build-release-mingw" / "generate.exe"
 out_dir = ROOT / "instances" / "tuning"
 out_dir_l = out_dir / "large"
+out_dir_s = out_dir / "small"
 out_dir_l.mkdir(parents=True, exist_ok=True)
 
 # CSV
@@ -61,7 +62,7 @@ for i, (generator, n, p_name, param, seed) in enumerate(jobs, start=1):
     print(f"[{i}/{len(jobs)}] {name}", flush=True)
 
     # skin existing ones
-    if (out_dir / name).exists() or (out_dir_l / name).exists():
+    if (out_dir_s / name).exists() or (out_dir_l / name).exists():
         already_present += 1
         continue
 
@@ -77,10 +78,10 @@ for i, (generator, n, p_name, param, seed) in enumerate(jobs, start=1):
         sys.exit(f"generate failed for {name}: {result.stderr.strip()}")
     row = result.stdout.strip()
 
-    # separate small from large files (large is bigger than 5 mb)
+    # separate small from large files (large is bigger than 1 mb)
     size_mb = target.stat().st_size / 1_000_000
-    if size_mb < 5:
-        shutil.move(target, out_dir / name)
+    if size_mb < 1:
+        shutil.move(target, out_dir_s / name)
     else:
         large_files += 1
 

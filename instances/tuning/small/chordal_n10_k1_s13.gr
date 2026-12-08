@@ -1,0 +1,16 @@
+c git_commit 9cc4990
+c source chordal_gen
+c class chordal
+c omega 4
+c seed 13
+c n 10
+c k 1
+c peo 3 4 7 6 8 1 2 5 9 10 
+p ds 10 7
+1 2
+1 5
+1 9
+2 5
+2 9
+5 9
+6 8
