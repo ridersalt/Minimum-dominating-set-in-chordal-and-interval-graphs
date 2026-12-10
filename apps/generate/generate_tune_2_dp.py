@@ -17,7 +17,7 @@ generators = ["chordal", "interval"]
 # paths
 ROOT = Path(__file__).resolve().parent.parent.parent
 generate_exe = ROOT / "cmake-build-release-mingw" / "generate.exe"
-out_dir = ROOT / "instances" / "tuning2" / "dp_tune"
+generate_tune_2.py = ROOT / "instances" / "tuning2" / "dp_tune"
 out_dir_l = out_dir / "large"
 out_dir_l.mkdir(parents=True, exist_ok=True)
 out_dir_s = out_dir / "small"

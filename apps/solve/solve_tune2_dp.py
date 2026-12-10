@@ -7,7 +7,7 @@ solvers = ["peo_greedy", "tree_dp", "ilp"]
 
 # paths
 ROOT = Path(__file__).resolve().parent.parent.parent
-results_dir = ROOT / "results" / "tuning2"
+results_dir = ROOT / "results" / "tuning2" / "dp_tune"
 results_dir.mkdir(parents=True, exist_ok=True)
 trace_dir = results_dir / "traces"
 trace_dir.mkdir(parents=True, exist_ok=True)
