@@ -1,0 +1,5 @@
+event,iteration,time_s,size
+start,0,0,12
+improvement,26,0.0001418,11
+improvement,50,0.0003046,10
+end,3929177,30.0000042,10

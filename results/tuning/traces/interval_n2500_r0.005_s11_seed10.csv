@@ -1,0 +1,17 @@
+event,iteration,time_s,size
+start,0,0,114
+improvement,34,9.55e-05,113
+improvement,68,0.0002007,112
+improvement,96,0.0002779,111
+improvement,101,0.0002895,110
+improvement,135,0.0003808,109
+improvement,151,0.0004189,108
+improvement,162,0.0004521,107
+improvement,466,0.0012552,106
+improvement,492,0.0013248,105
+improvement,606,0.0016693,104
+improvement,930,0.0025581,103
+improvement,1722,0.004868,102
+improvement,2438,0.0068758,101
+improvement,41206,0.1180372,100
+end,10422529,30.0000013,100

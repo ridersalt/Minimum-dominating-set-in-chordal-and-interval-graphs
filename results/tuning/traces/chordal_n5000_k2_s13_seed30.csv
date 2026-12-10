@@ -1,0 +1,6 @@
+event,iteration,time_s,size
+start,0,0,2133
+improvement,649,0.0002654,2132
+improvement,1180,0.0004606,2131
+improvement,4291,0.0014772,2130
+end,94197972,30.0000001,2130
