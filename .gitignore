@@ -76,3 +76,5 @@ out/
 
 # large instances
 instances/*/large
+/results/tuning/solutions/
+/results/tuning2/dp_tune/solutions/

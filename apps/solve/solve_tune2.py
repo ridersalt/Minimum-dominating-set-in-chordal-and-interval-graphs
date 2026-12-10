@@ -3,21 +3,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-solvers = ["greedy", "greedy_reduced", "peo_greedy", "interval_sweep", "dmds", "tree_dp", "ilp"]
+solvers = ["peo_greedy", "tree_dp", "ilp"]
 
 # paths
-ROOT = Path(__file__).resolve().parent.parent
-results_dir = ROOT / "results" / "tuning"
-trace_dir = ROOT / "results" / "tuning" / "traces"
+ROOT = Path(__file__).resolve().parent.parent.parent
+results_dir = ROOT / "results" / "tuning2"
 results_dir.mkdir(parents=True, exist_ok=True)
+trace_dir = results_dir / "traces"
+trace_dir.mkdir(parents=True, exist_ok=True)
 sol_dir = results_dir / "solutions"
 sol_dir.mkdir(parents=True, exist_ok=True)
 results_path = results_dir / "results.csv"
 
-out_dir_l = ROOT / "instances" / "tuning" / "large"
-out_dir_s = ROOT / "instances" / "tuning" / "small"
-
-trace_dir.mkdir(parents=True, exist_ok=True)
+out_dir = ROOT / "instances" / "tuning2" / "dp_tune"
+out_dir_l = out_dir / "large"
+out_dir_s = out_dir / "small"
 
 solve_exe = ROOT / "cmake-build-release-mingw" / "solve.exe"
 
@@ -25,19 +25,12 @@ solve_exe = ROOT / "cmake-build-release-mingw" / "solve.exe"
 HEADER = ["instance", "class", "family", "n", "m", "omega", "seed", "solver", "status",
           "solver_params", "repetition", "size", "runtime_s", "peak_mem_mb", "checker_result",
           "lower_bound", "git_commit"]
-manifest_path = ROOT / "instances" / "tuning" / "manifest.csv"
-
-seeds = [10, 20, 30]
+manifest_path = out_dir / "manifest.csv"
 
 already_solved = 0
 solved = 0
 
-hard_limit = 120
-
-if len(sys.argv) < 2 or sys.argv[1] not in ("0", "1", "2"):
-    sys.exit("usage: solve_instances.py 0|1|2 [dmds seed for batch 2]")
-config = sys.argv[1]
-config_seed = int(sys.argv[2]) if config == "2" else None
+hard_limit = 300
 
 def append_row(entry):
     new = not results_path.exists()
@@ -50,7 +43,7 @@ def append_row(entry):
 def solve_args(solver_name, instance_p, rep, seed_v, sol_p, trace_p):
     options = [str(solve_exe), solver_name, str(instance_p), "--repetition", str(rep), "--solution", str(sol_p)]
     if solver_name == "tree_dp":
-        options += ["--max-bag", "14"]
+        options += ["--max-bag", "16"]
     if solver_name == "ilp":
         options += ["--time-limit", "60", "--seed", "1"]
     if solver_name == "dmds":
@@ -78,7 +71,7 @@ for instance in instances:
             continue
 
         for repetition in [0,1,2]:
-            jobs.append((name, solver, repetition + 1, seeds[repetition], instance_path))
+            jobs.append((name, solver, repetition + 1, 1, instance_path))
 
 # detect already solved
 done = set()
@@ -89,12 +82,6 @@ if results_path.exists():
 
 for i, (name, solver, repetition, seed, path) in enumerate(jobs, start=1):
     csv_seed = seed if solver == "dmds" else "1"
-    # skip dmds and ilp
-    if config == "0" and (solver == "dmds" or solver == "ilp"): continue
-    # ilp
-    if config == "1" and (solver != "ilp"): continue
-    # run only a certain seed of dmds
-    if config == "2" and (solver != "dmds" or seed != config_seed): continue
 
     print(f"[{i}/{len(jobs)}] {name}", flush=True)
 
@@ -122,8 +109,13 @@ for i, (name, solver, repetition, seed, path) in enumerate(jobs, start=1):
     # error
     fields = result.stdout.strip().split(",")
     if len(fields) != len(HEADER):
-        sys.exit(f"unexpected output from solve for {name} ({solver}): "
-                 f"{result.stdout.strip()} {result.stderr.strip()}")
+        m = manifest[name]
+        p = "k" if m["class"] == "chordal" else "r"
+        family = f'{m["generator"]}_gen;n={m["n"]};{p}={m["param"]};seed={m["seed"]}'
+        append_row([name, m["class"], family, m["n"], m["m"], m["omega"], csv_seed, solver,
+                    "error", "", str(repetition), "", "", "", "not checked", "", ""])
+        print(f"  solve gave no row: {result.stderr.strip()}", flush=True)
+        continue
 
     # correct error rows
     if fields[HEADER.index("status")] == "error":

@@ -5,20 +5,19 @@ import sys
 from pathlib import Path
 
 # seeds
-tune_seeds = [11,12,13,14,15]
-test_seeds = [21,22,23,24,25]
+tune2_seeds = [16,17,18,19,20]
 
 # generator parameters
-n_values = [10, 50, 100, 500, 1000, 2500, 5000, 10000]
-k_values = [1, 2, 5, 10, 25, 50]
-r_values = [0.001, 0.005, 0.01, 0.025, 0.05]
+n_values = [1000, 1250, 1500]
+k_values = [1, 2, 3, 4, 5]
+r_values = []
 
 generators = ["chordal", "interval"]
 
 # paths
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 generate_exe = ROOT / "cmake-build-release-mingw" / "generate.exe"
-out_dir = ROOT / "instances" / "tuning"
+out_dir = ROOT / "instances" / "tuning2" / "dp_tune"
 out_dir_l = out_dir / "large"
 out_dir_l.mkdir(parents=True, exist_ok=True)
 out_dir_s = out_dir / "small"
@@ -51,7 +50,7 @@ for generator in generators:
     p_name = "k" if generator == "chordal" else "r"
     for n in n_values:
         for param in param_values:
-            for seed in tune_seeds:
+            for seed in tune2_seeds:
                 if generator == "chordal" and param > n:
                     skipped.append(instance_name(generator, n, "k", param, seed))
                     continue
@@ -62,7 +61,7 @@ for i, (generator, n, p_name, param, seed) in enumerate(jobs, start=1):
     name = instance_name(generator, n, p_name, param, seed)
     print(f"[{i}/{len(jobs)}] {name}", flush=True)
 
-    # skin existing ones
+    # skip existing ones
     if (out_dir_s / name).exists() or (out_dir_l / name).exists():
         already_present += 1
         continue
