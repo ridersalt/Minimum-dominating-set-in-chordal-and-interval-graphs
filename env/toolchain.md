@@ -44,9 +44,4 @@ HiGHS details (checked 2026-11-30):
 
 ## Measurement conditions
 
-TODO: fill in before M6 (power plan / plugged in, background programs closed,
-time limit, number of repetitions, single-threaded runs).
-
-Note: the i7-12700H is a hybrid CPU (performance and efficiency cores). Runtimes can
-differ depending on which core type a run is scheduled on; decide how to handle this
-(e.g. pinning the process to a performance core) and document it here.
+plugged-in set to always awake with the keep screen on option. no duty heavy app running at the same time. no meaningful background programs.
